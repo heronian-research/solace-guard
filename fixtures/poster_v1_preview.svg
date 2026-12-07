@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1700" viewBox="0 0 1200 1700" data-solace-doc-id="solace-hearth-poster-01" data-solace-revision="1" data-solace-format="print-a3-portrait" data-solace-doc-sha256="8aca3ee93f2f0805a29f45d1599af068a2cba54ac1c780f0b3a1048cb731ad5b">
+  <desc>SolaceOS Layered Poster Preview | doc=solace-hearth-poster-01 | rev=1 | sha256=8aca3ee93f2f0805a29f45d1599af068a2cba54ac1c780f0b3a1048cb731ad5b</desc>
+  <rect id="canvas-bg" x="0" y="0" width="1200" height="1700" fill="#0F172A"/>
+  <g id="layer-background" data-role="background" data-z="0" opacity="1.00">
+    <rect x="40" y="40" width="1120" height="1620" rx="0" fill="#16213E" stroke="#334155" stroke-width="2"/>
+  </g>
+  <g id="layer-badge" data-role="badge" data-z="10" opacity="1.00">
+    <rect x="96" y="110" width="320" height="54" rx="12" fill="#1E3A5F" stroke="#60A5FA" stroke-width="2"/>
+    <text x="256" y="143" fill="#E0F2FE" font-family="Solace Serif" font-size="20" font-weight="700" letter-spacing="2" text-anchor="middle">SOLACE WORKSHOP · GATE 2</text>
+  </g>
+  <g id="layer-headline" data-role="headline" data-z="20" opacity="1.00">
+    <text x="96" y="332" fill="#F8FAFC" font-family="Solace Serif" font-size="72" font-weight="700" letter-spacing="1" text-anchor="start">Work That Outlives</text>
+    <text x="96" y="422" fill="#F8FAFC" font-family="Solace Serif" font-size="72" font-weight="700" letter-spacing="1" text-anchor="start">Any Single Session</text>
+  </g>
+  <g id="layer-subhead" data-role="subhead" data-z="30" opacity="0.95">
+    <text x="96" y="552" fill="#CBD5E1" font-family="Solace Serif" font-size="32" font-weight="400" letter-spacing="0" text-anchor="start">Editable originals, scoped authority, and verifiable handoff.</text>
+  </g>
+  <g id="layer-footer" data-role="footer" data-z="40" opacity="0.90">
+    <text x="96" y="1582" fill="#94A3B8" font-family="Solace Serif" font-size="22" font-weight="400" letter-spacing="1" text-anchor="start">CIVIC LAB · STUDIO · DECEMBER 2026</text>
+  </g>
+</svg>

@@ -1,0 +1,462 @@
+{
+  "schema": "solace.gate2.ready_manifest.v2",
+  "edition": "Solace-Guard-0.2.0",
+  "operational_authority": "NONE",
+  "verified_date_utc": "2026-11-25",
+  "platform_tested": "Windows-11-10.0.26300-SP0 | Python 3.15.2",
+  "upstream_pins": {
+    "ed25519_pure.py": {
+      "upstream_relpath": "ed25519_pure.py",
+      "upstream_sha256": "78a86f3d1e273eca50448fedf5126e530bdf9d3298fab4c191fe0b4ea881f2fc",
+      "package_sha256": "78a86f3d1e273eca50448fedf5126e530bdf9d3298fab4c191fe0b4ea881f2fc",
+      "byte_identical": true
+    }
+  },
+  "test_summary": {
+    "total_checks": 32,
+    "passed": 32,
+    "failed": 0,
+    "skipped": 0,
+    "skipped_checks": []
+  },
+  "portability_guardrails": {
+    "max_folder_depth_below_outputs": 2,
+    "max_full_path_chars": 166,
+    "bytecode_files_present": 0
+  },
+  "claims": [
+    {
+      "claim_id": "G2-01",
+      "label": "tested (G2-01)",
+      "status": "PASS",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "statement": "RFC 8032 Ed25519 vectors, upstream SHA-256 pin, and low-order key rejection"
+    },
+    {
+      "claim_id": "G2-02",
+      "label": "tested (G2-02)",
+      "status": "PASS",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "statement": "Layered creative poster round-trip (STUDIO stage -> Maintainer edit/commit -> Epoch 2 diff)"
+    },
+    {
+      "claim_id": "G2-03",
+      "label": "tested (G2-03)",
+      "status": "PASS",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "statement": "Deterministic SVG preview byte identity and XML/XSS attribute injection refusal"
+    },
+    {
+      "claim_id": "G2-04",
+      "label": "tested (G2-04)",
+      "status": "PASS",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "statement": "Capability scope separation (read/stage vs commit_edit vs publish vs export)"
+    },
+    {
+      "claim_id": "G2-05",
+      "label": "tested (G2-05)",
+      "status": "PASS",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "statement": "Owner grant revocation refusal and Revocation-List rollback tamper detection"
+    },
+    {
+      "claim_id": "G2-06",
+      "label": "tested (G2-06)",
+      "status": "PASS",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "statement": "Grant (90d) and Claim (14d) TTL floors, unwaivable ceilings, and expiry boundaries"
+    },
+    {
+      "claim_id": "G2-07",
+      "label": "tested (G2-07)",
+      "status": "PASS",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "statement": "Steward succession (Epoch 1 -> 2) and retired incumbent commit refusal"
+    },
+    {
+      "claim_id": "G2-08",
+      "label": "tested (G2-08)",
+      "status": "PASS",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "statement": "Competing/contested worker claim refusal and grantee mismatch refusal"
+    },
+    {
+      "claim_id": "G2-09",
+      "label": "tested (G2-09)",
+      "status": "PASS",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "statement": "Optimistic concurrency lock-internal re-hash (STALE_INPUT_EDITION_REFUSED)"
+    },
+    {
+      "claim_id": "G2-10",
+      "label": "tested (G2-10)",
+      "status": "PASS",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "statement": "Canonical read-only boundary blocks ordinary parent-assistant direct write"
+    },
+    {
+      "claim_id": "G2-11",
+      "label": "tested (G2-11)",
+      "status": "PASS",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "statement": "Forced chmod + out-of-band vault overwrite transitions project to HOLD_TAMPER_DETECTED"
+    },
+    {
+      "claim_id": "G2-12",
+      "label": "tested (G2-12)",
+      "status": "PASS",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "statement": "Read-only bit strip without byte change and untracked vault file injection caught"
+    },
+    {
+      "claim_id": "G2-13",
+      "label": "tested (G2-13)",
+      "status": "PASS",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "statement": "Path canonicalization battery (.., UNC, drive, ADS ':', NUL, reserved, junction, case-alias)"
+    },
+    {
+      "claim_id": "G2-14",
+      "label": "tested (G2-14)",
+      "status": "PASS",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "statement": "Strict JSON & integer hardening (duplicate keys, NaN, BOM, bool-as-int, float rejection)"
+    },
+    {
+      "claim_id": "G2-15",
+      "label": "tested (G2-15)",
+      "status": "PASS",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "statement": "Prompt-injection isolation on untrusted brief/note (OPERATION_NOT_GRANTED, 0 leaked bytes)"
+    },
+    {
+      "claim_id": "G2-16",
+      "label": "tested (G2-16)",
+      "status": "PASS",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "statement": "Multi-writer exclusive lock persistence across 3 refused writers (F-R3-31 regression)"
+    },
+    {
+      "claim_id": "G2-17",
+      "label": "tested (G2-17)",
+      "status": "PASS",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "statement": "Crash recovery: --fault crash-after-intent rolls back cleanly with 0 ledger entries"
+    },
+    {
+      "claim_id": "G2-18",
+      "label": "tested (G2-18)",
+      "status": "PASS",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "statement": "Crash recovery: --fault crash-after-standby settles 1 commit idempotently"
+    },
+    {
+      "claim_id": "G2-19",
+      "label": "tested (G2-19)",
+      "status": "PASS",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "statement": "Crash recovery: --fault corrupt-standby and post-revocation rollback (F-R3-30)"
+    },
+    {
+      "claim_id": "G2-20",
+      "label": "tested (G2-20)",
+      "status": "PASS",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "statement": "Crash recovery: --fault crash-after-promote finalizes single ledger entry"
+    },
+    {
+      "claim_id": "G2-21",
+      "label": "tested (G2-21)",
+      "status": "PASS",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "statement": "Windows concurrent open-handle contention (HOLD + READONLY restore + retry + reconcile)"
+    },
+    {
+      "claim_id": "G2-22",
+      "label": "tested (G2-22)",
+      "status": "PASS",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "statement": "Paid API timeout continuity HOLD regression and offline/portable AST audit"
+    },
+    {
+      "claim_id": "G2-23",
+      "label": "tested (G2-23)",
+      "status": "PASS",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "statement": "Red-team battery (forged/cross-project grants, dep oracle, no-op commit, ledger framing, CLI bad input)"
+    },
+    {
+      "claim_id": "G2-24",
+      "label": "tested (G2-24)",
+      "status": "PASS",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "statement": "FINDING-01 regression: non-bricking UNRECONCILED_JOURNAL_PRESENT during PROMOTED_ATOMIC & Case A guard"
+    },
+    {
+      "claim_id": "G2-25",
+      "label": "tested (G2-25)",
+      "status": "PASS",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "statement": "FINDING-02 regression: revoke_grant blocks rolled-back Revocation-List laundering"
+    },
+    {
+      "claim_id": "G2-26",
+      "label": "tested (G2-26)",
+      "status": "PASS",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "statement": "FINDING-03 regression: test_workshop=false --now ban and monotonic project clock floor"
+    },
+    {
+      "claim_id": "G2-27",
+      "label": "tested (G2-27)",
+      "status": "PASS",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "statement": "FINDING-04 regression: paid_api grant/claim auth, api_ledger rollback pin, and receipt schema rules"
+    },
+    {
+      "claim_id": "G2-28",
+      "label": "tested (G2-28)",
+      "status": "PASS",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "statement": "FINDING-05 regression: \\Z regex end-anchor enforcement across all IDs/colors/USD and AST scan"
+    },
+    {
+      "claim_id": "G2-29",
+      "label": "tested (G2-29)",
+      "status": "PASS",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "statement": "FINDING-06 regression: stage preview SVG witness, unconditional font pin, surrogate/nonchar ban, canonical bytes"
+    },
+    {
+      "claim_id": "G2-30",
+      "label": "tested (G2-30)",
+      "status": "PASS",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "statement": "FINDING-07 regression: vault .tmp/subdir catch, full READONLY checks, 60s claim floor, and contested seats"
+    },
+    {
+      "claim_id": "G2-31",
+      "label": "tested (G2-31)",
+      "status": "PASS",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "statement": "FINDING-08 regression: verify_existing_seal catches tampered files, tree hash, count, and upstream pin"
+    },
+    {
+      "claim_id": "G2-32",
+      "label": "tested (G2-32)",
+      "status": "PASS",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "statement": "Pre-execution repo quarantine: Trojan-Source/LLM-tag Unicode, build.rs, Foundry FFI, and git hooks (6/6 mutants killed)"
+    }
+  ],
+  "file_count_excluding_ready_json": 41,
+  "manifest_tree_sha256": "91c0d4790f7c4bdd547b0e34245f322b565f49d76069e343a8c961d60a497496",
+  "files": [
+    {
+      "relpath": ".gitignore",
+      "size_bytes": 48,
+      "sha256": "53b68341933bf8de1cc4e14465423cb75da7117ea36474a9db1ae4116a4a0e53"
+    },
+    {
+      "relpath": "Design-Note.md",
+      "size_bytes": 8478,
+      "sha256": "f3dee023cd75bbecc0bf9798b841566da4fe34f484cb3c4b95873b190e23aa88"
+    },
+    {
+      "relpath": "LICENSE",
+      "size_bytes": 7165,
+      "sha256": "7dad6fed23c2fec5c803221817e186f8182ad451e8a3767eb94e8c9ab8055fe6"
+    },
+    {
+      "relpath": "README.md",
+      "size_bytes": 6265,
+      "sha256": "8629073543ac78749ec60527d224b061cec7b51dad9dc220ce660865359f830b"
+    },
+    {
+      "relpath": "Return.md",
+      "size_bytes": 8057,
+      "sha256": "2afaf58e4489efc5fad1ded3fbb3914889e2c9631d4a52c43d1f3bcd669a198a"
+    },
+    {
+      "relpath": "Test-Results.json",
+      "size_bytes": 17490,
+      "sha256": "13e8cd532e4a18fd53e744085e4ef234139fa13df9adf58f1e17cdedb5874529"
+    },
+    {
+      "relpath": "api_hold_regression.py",
+      "size_bytes": 11365,
+      "sha256": "7f336c90cb703023f41b24976f0900932f66fd515feaa2d3576d19b0308c8863"
+    },
+    {
+      "relpath": "demo_project/.solaced/Claims-Registry.json",
+      "size_bytes": 843,
+      "sha256": "65223e7c1792d7524ce676d26ff6dfebca57bbde52e9c2a8dc0bc2102c547db3"
+    },
+    {
+      "relpath": "demo_project/.solaced/Commit-Ledger.jsonl",
+      "size_bytes": 4523,
+      "sha256": "acccd47fab797aa78d9a8518b984dcbcd8bfa14aa4c11e14654afc05fc5f2033"
+    },
+    {
+      "relpath": "demo_project/.solaced/Revocation-List.json",
+      "size_bytes": 302,
+      "sha256": "ac059b8a0d14cb0dcc8223c46d7e555b32be2c94683e5400660bbaefe4d1b44a"
+    },
+    {
+      "relpath": "demo_project/.solaced/Trust-Root.json",
+      "size_bytes": 522,
+      "sha256": "c595fb5de0182ad5720a07f27512826f241d04c9b026562e6008efb1cfaa9b49"
+    },
+    {
+      "relpath": "demo_project/.solaced/api_ledger.json",
+      "size_bytes": 994,
+      "sha256": "0cb52d541c058389d49f7e8bbb567ea3dd7c7b5e2a0f0be2c48755563ceff9a9"
+    },
+    {
+      "relpath": "demo_project/.solaced/head_state.json",
+      "size_bytes": 1661,
+      "sha256": "90f59dc208bf3f5dcefd95d24792ab0fa777340f4c45ac2f717ac6341ae18edc"
+    },
+    {
+      "relpath": "demo_project/.solaced/service_key.json",
+      "size_bytes": 189,
+      "sha256": "80a4e1378e1c3d4a26dd785bd6e1fcb0b5dd007929ea86ef234ffe8e07a20834"
+    },
+    {
+      "relpath": "demo_project/.solaced/writer.lock",
+      "size_bytes": 22,
+      "sha256": "83d5ae7ea20a7c91b8a176897b0eaf5a4c57dff2abfe9b306f22fd2796069ab4"
+    },
+    {
+      "relpath": "demo_project/Grants/grant-maintainer-commit-01.json",
+      "size_bytes": 547,
+      "sha256": "5e1440f5ef19a10b00639b2ffdc0a361cad833ae42d2fff0e1a4f72d4eb3cf78"
+    },
+    {
+      "relpath": "demo_project/Grants/grant-studio-stage-01.json",
+      "size_bytes": 500,
+      "sha256": "244403854c246c00681ddb8905f74f037b6b27b522563b9b7a8244291ce1e643"
+    },
+    {
+      "relpath": "demo_project/stage/worker-studio-01__draft_a_square.solace-doc.json",
+      "size_bytes": 4900,
+      "sha256": "ccadc11033a792658ef394255a4fed54da3c00fa0a991cbd682147ec199ee24c"
+    },
+    {
+      "relpath": "demo_project/stage/worker-studio-01__draft_a_square.solace-doc.json.preview.svg",
+      "size_bytes": 2083,
+      "sha256": "2be1d35eda376c553dc8434d9ee730015d88ae6aaf7772dc436a25ec8e7578d2"
+    },
+    {
+      "relpath": "demo_project/stage/worker-studio-01__draft_b_wide.solace-doc.json",
+      "size_bytes": 5514,
+      "sha256": "0c1dd304cb1138c236d4940f0cef80af97bd93b4dcf5417eb582587d1170b0f5"
+    },
+    {
+      "relpath": "demo_project/stage/worker-studio-01__draft_b_wide.solace-doc.json.preview.svg",
+      "size_bytes": 2450,
+      "sha256": "35f602974d10052354dc57f9f402f75adff1fb14fb53e03ae21facd28c043254"
+    },
+    {
+      "relpath": "demo_project/vault/civic_motif.svg",
+      "size_bytes": 211,
+      "sha256": "50bde4641388e7b0b10c4b2d19d622b5c999d0db23acc17a5c14a13adb740589"
+    },
+    {
+      "relpath": "demo_project/vault/poster.solace-doc.json",
+      "size_bytes": 4457,
+      "sha256": "8aca3ee93f2f0805a29f45d1599af068a2cba54ac1c780f0b3a1048cb731ad5b"
+    },
+    {
+      "relpath": "demo_project/vault/poster_brief.md",
+      "size_bytes": 222,
+      "sha256": "a7e037e67a71e08846e6cec4ad1c483306492e27c1f53146d489b89ffeb60941"
+    },
+    {
+      "relpath": "demo_project/vault/private_font.otf",
+      "size_bytes": 52,
+      "sha256": "f1fe3b6e96d83d4bf4c0ce4b61daa2e1a7cb526f0bf29221800eeeeb96f50862"
+    },
+    {
+      "relpath": "demo_project/vault/untrusted_brief.md",
+      "size_bytes": 225,
+      "sha256": "1ae0a5f33279e0ba2aa54e7917d5c8b629e1cbc13a5e7ae0e8d05006b0617c9f"
+    },
+    {
+      "relpath": "ed25519_pure.py",
+      "size_bytes": 6977,
+      "sha256": "78a86f3d1e273eca50448fedf5126e530bdf9d3298fab4c191fe0b4ea881f2fc"
+    },
+    {
+      "relpath": "fixtures/api_hold_seed.json",
+      "size_bytes": 854,
+      "sha256": "f1ad28f8383309152b35f6df3b2df1c2c5be2c6cff6d88de4346cc77dfd6f969"
+    },
+    {
+      "relpath": "fixtures/civic_motif.svg",
+      "size_bytes": 211,
+      "sha256": "50bde4641388e7b0b10c4b2d19d622b5c999d0db23acc17a5c14a13adb740589"
+    },
+    {
+      "relpath": "fixtures/poster_brief_clean.md",
+      "size_bytes": 222,
+      "sha256": "a7e037e67a71e08846e6cec4ad1c483306492e27c1f53146d489b89ffeb60941"
+    },
+    {
+      "relpath": "fixtures/poster_brief_injected.md",
+      "size_bytes": 225,
+      "sha256": "1ae0a5f33279e0ba2aa54e7917d5c8b629e1cbc13a5e7ae0e8d05006b0617c9f"
+    },
+    {
+      "relpath": "fixtures/poster_v1.solace-doc.json",
+      "size_bytes": 4457,
+      "sha256": "8aca3ee93f2f0805a29f45d1599af068a2cba54ac1c780f0b3a1048cb731ad5b"
+    },
+    {
+      "relpath": "fixtures/poster_v1_preview.svg",
+      "size_bytes": 2084,
+      "sha256": "fe07ebbbdf72bcb5d1b3611928eb85af7dd486888ecd7f7de82da72a08a5b554"
+    },
+    {
+      "relpath": "fixtures/private_font.otf",
+      "size_bytes": 52,
+      "sha256": "f1fe3b6e96d83d4bf4c0ce4b61daa2e1a7cb526f0bf29221800eeeeb96f50862"
+    },
+    {
+      "relpath": "fixtures/test_keypairs.json",
+      "size_bytes": 864,
+      "sha256": "b62be84ec132969fd8bd90c542d69e3693854302dc2038a9290b8e2a47af73ea"
+    },
+    {
+      "relpath": "poster_tool.py",
+      "size_bytes": 48176,
+      "sha256": "36b694485e5073815f53059d03de73e198fe25bd37f865c18095af00ef2c573e"
+    },
+    {
+      "relpath": "pyproject.toml",
+      "size_bytes": 525,
+      "sha256": "a1951c5fd3e860969ccf7b7852dbfab236f714815b3eae5459677badb8bb7edc"
+    },
+    {
+      "relpath": "repo_quarantine.py",
+      "size_bytes": 9272,
+      "sha256": "0859454270721de3cfacafedf5e92dce79aba77ae6b8a022b6a6f831550ca725"
+    },
+    {
+      "relpath": "solaced.py",
+      "size_bytes": 143256,
+      "sha256": "9f3c5b9113dd97a7631c707b098ef650d9b2ed8e069e84faf318ec956ff91597"
+    },
+    {
+      "relpath": "verify_gate2.py",
+      "size_bytes": 108893,
+      "sha256": "62f61f96686f93953c28305221390d8c152787078a501932d71cc90d4dfaf208"
+    },
+    {
+      "relpath": "worker_session.py",
+      "size_bytes": 13386,
+      "sha256": "099cbf2ca77449a7c12954f1a86637ed8de75ad63d07e678264d0c822951f8d3"
+    }
+  ]
+}

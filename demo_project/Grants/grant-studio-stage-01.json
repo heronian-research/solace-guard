@@ -1,0 +1,18 @@
+{
+  "allowed_paths": [
+    "vault"
+  ],
+  "expires_at": 1800684000,
+  "grant_id": "grant-studio-stage-01",
+  "grantee_worker_id": "worker-studio-01",
+  "issued_by": "OWNER",
+  "not_before": 1795500000,
+  "operations": [
+    "read",
+    "stage"
+  ],
+  "project_id": "solace-hearth-demo",
+  "schema": "solace.gate2.owner_grant.v1",
+  "signature": "6f5eaa726dae1b3aa1eb5136cb034ffdd46795718298d2bdf32fcc2f3683027c4b25040e7d9a9aad53dd23b9b0d0ae9006bbab05f3d2cf87e59d176e2166970c",
+  "steward_epoch": 1
+}

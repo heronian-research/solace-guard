@@ -1,0 +1,186 @@
+{
+  "schema": "solace.creative.layered_poster.v1",
+  "doc_id": "solace-hearth-poster-01",
+  "title": "SolaceOS Hearth — Return to Work Without Reconstructing History",
+  "format_profile": "social-square-1080",
+  "revision": 2,
+  "parent_doc_sha256": "8aca3ee93f2f0805a29f45d1599af068a2cba54ac1c780f0b3a1048cb731ad5b",
+  "author_actor": "worker-studio-01",
+  "edit_intent": "Stage Draft A in 1080x1080 square format preserving Solace Serif typography.",
+  "tool_version": "poster_tool.v2",
+  "canvas": {
+    "width": 1080,
+    "height": 1080,
+    "units": "px",
+    "background_fill": "#0F172A"
+  },
+  "dependencies": [
+    {
+      "dep_id": "font-solace-serif",
+      "kind": "font",
+      "relpath": "vault/private_font.otf",
+      "sha256": "f1fe3b6e96d83d4bf4c0ce4b61daa2e1a7cb526f0bf29221800eeeeb96f50862",
+      "classification": "private",
+      "family": "Solace Serif"
+    },
+    {
+      "dep_id": "motif-civic-seal",
+      "kind": "vector_motif",
+      "relpath": "vault/civic_motif.svg",
+      "sha256": "50bde4641388e7b0b10c4b2d19d622b5c999d0db23acc17a5c14a13adb740589",
+      "classification": "project"
+    }
+  ],
+  "layers": [
+    {
+      "layer_id": "background",
+      "role": "background",
+      "kind": "rect",
+      "x": 36,
+      "y": 36,
+      "width": 1008,
+      "height": 1008,
+      "z_index": 0,
+      "visible": true,
+      "opacity_pct": 100,
+      "fill_color": "#16213E",
+      "stroke_color": "#334155",
+      "text_color": "#F8FAFC",
+      "typography": {
+        "font_family": "Solace Serif",
+        "font_size_px": 18,
+        "font_weight": 400,
+        "letter_spacing_px": 0,
+        "align": "left"
+      },
+      "text": "",
+      "layer_note": "Inner slate frame framing the Hearth poster."
+    },
+    {
+      "layer_id": "badge",
+      "role": "badge",
+      "kind": "badge",
+      "x": 72,
+      "y": 84,
+      "width": 340,
+      "height": 52,
+      "z_index": 10,
+      "visible": true,
+      "opacity_pct": 100,
+      "fill_color": "#1E3A5F",
+      "stroke_color": "#60A5FA",
+      "text_color": "#E0F2FE",
+      "typography": {
+        "font_family": "Solace Serif",
+        "font_size_px": 20,
+        "font_weight": 700,
+        "letter_spacing_px": 2,
+        "align": "center"
+      },
+      "text": "SOLACE WORKSHOP · GATE 2",
+      "layer_note": "Top edition badge."
+    },
+    {
+      "layer_id": "headline",
+      "role": "headline",
+      "kind": "text",
+      "x": 72,
+      "y": 210,
+      "width": 936,
+      "height": 200,
+      "z_index": 20,
+      "visible": true,
+      "opacity_pct": 100,
+      "fill_color": "none",
+      "stroke_color": "none",
+      "text_color": "#F8FAFC",
+      "typography": {
+        "font_family": "Solace Serif",
+        "font_size_px": 64,
+        "font_weight": 700,
+        "letter_spacing_px": 1,
+        "align": "left"
+      },
+      "text": "Work That Outlives\nAny Single Session",
+      "layer_note": "Primary display headline."
+    },
+    {
+      "layer_id": "subhead",
+      "role": "subhead",
+      "kind": "text",
+      "x": 72,
+      "y": 450,
+      "width": 900,
+      "height": 120,
+      "z_index": 30,
+      "visible": true,
+      "opacity_pct": 95,
+      "fill_color": "none",
+      "stroke_color": "none",
+      "text_color": "#CBD5E1",
+      "typography": {
+        "font_family": "Solace Serif",
+        "font_size_px": 28,
+        "font_weight": 400,
+        "letter_spacing_px": 0,
+        "align": "left"
+      },
+      "text": "Editable originals, scoped authority, and verifiable handoff.",
+      "layer_note": "Supporting deck copy."
+    },
+    {
+      "layer_id": "footer",
+      "role": "footer",
+      "kind": "text",
+      "x": 72,
+      "y": 960,
+      "width": 936,
+      "height": 48,
+      "z_index": 40,
+      "visible": true,
+      "opacity_pct": 90,
+      "fill_color": "none",
+      "stroke_color": "none",
+      "text_color": "#94A3B8",
+      "typography": {
+        "font_family": "Solace Serif",
+        "font_size_px": 22,
+        "font_weight": 400,
+        "letter_spacing_px": 1,
+        "align": "left"
+      },
+      "text": "CIVIC LAB · STUDIO · DECEMBER 2026",
+      "layer_note": "Bottom attribution line."
+    }
+  ],
+  "edit_history": [
+    {
+      "revision": 1,
+      "actor": "STUDIO",
+      "operation": "create_baseline",
+      "summary": "Created initial A3 portrait layered poster.",
+      "changed_layers": [
+        "background",
+        "badge",
+        "headline",
+        "subhead",
+        "footer"
+      ],
+      "tool_version": "poster_tool.v2"
+    },
+    {
+      "revision": 2,
+      "actor": "worker-studio-01",
+      "operation": "stage_format_revision",
+      "summary": "Stage Draft A in 1080x1080 square format preserving Solace Serif typography.",
+      "changed_layers": [
+        "background",
+        "badge",
+        "headline",
+        "subhead",
+        "footer"
+      ],
+      "tool_version": "poster_tool.v2"
+    }
+  ]
+}

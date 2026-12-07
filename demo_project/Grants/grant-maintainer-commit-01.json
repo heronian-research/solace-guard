@@ -1,0 +1,19 @@
+{
+  "allowed_paths": [
+    "vault/poster.solace-doc.json"
+  ],
+  "expires_at": 1800684000,
+  "grant_id": "grant-maintainer-commit-01",
+  "grantee_worker_id": "human-maintainer",
+  "issued_by": "OWNER",
+  "not_before": 1795500000,
+  "operations": [
+    "commit_edit",
+    "read",
+    "stage"
+  ],
+  "project_id": "solace-hearth-demo",
+  "schema": "solace.gate2.owner_grant.v1",
+  "signature": "a60766958e7ad145c31c708e5f4d8aaac9dc4f45b3430f24140b9650837994c75006a48ccce8ff3c0e89847d1e0f812a1fd621626a919654c3fa580d3e8ef905",
+  "steward_epoch": 1
+}

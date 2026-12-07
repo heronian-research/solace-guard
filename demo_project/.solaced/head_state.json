@@ -1,0 +1,46 @@
+{
+  "api_ledger_sha256": "0cb52d541c058389d49f7e8bbb567ea3dd7c7b5e2a0f0be2c48755563ceff9a9",
+  "assets": {
+    "vault/civic_motif.svg": {
+      "committed_seq": 1,
+      "operation_id": "op-seed-0001",
+      "sha256": "50bde4641388e7b0b10c4b2d19d622b5c999d0db23acc17a5c14a13adb740589",
+      "size": 211
+    },
+    "vault/poster.solace-doc.json": {
+      "committed_seq": 5,
+      "operation_id": "op-seed-0005",
+      "sha256": "8aca3ee93f2f0805a29f45d1599af068a2cba54ac1c780f0b3a1048cb731ad5b",
+      "size": 4457
+    },
+    "vault/poster_brief.md": {
+      "committed_seq": 2,
+      "operation_id": "op-seed-0002",
+      "sha256": "a7e037e67a71e08846e6cec4ad1c483306492e27c1f53146d489b89ffeb60941",
+      "size": 222
+    },
+    "vault/private_font.otf": {
+      "committed_seq": 3,
+      "operation_id": "op-seed-0003",
+      "sha256": "f1fe3b6e96d83d4bf4c0ce4b61daa2e1a7cb526f0bf29221800eeeeb96f50862",
+      "size": 52
+    },
+    "vault/untrusted_brief.md": {
+      "committed_seq": 4,
+      "operation_id": "op-seed-0004",
+      "sha256": "1ae0a5f33279e0ba2aa54e7917d5c8b629e1cbc13a5e7ae0e8d05006b0617c9f",
+      "size": 225
+    }
+  },
+  "last_commit_unix": 1795500000,
+  "last_entry_sha256": "64dc51b30e8eff5fc5b1e3edcd2d43b949571346310914f7703945f2182a2c9f",
+  "ledger_seq": 5,
+  "min_api_ledger_sequence": 1,
+  "min_claims_sequence": 1,
+  "min_revocation_sequence": 0,
+  "min_steward_epoch": 1,
+  "project_id": "solace-hearth-demo",
+  "project_status": "READY",
+  "schema": "solace.gate2.head_state.v1",
+  "signature": "42d6885e6220dfbafca5f12904053e16bd52fbb23531c021ff5c8a9b1e758f4efce91db839815fa4f5b9d7ecb60f9c42d279513afa2ccdf21276b0d1ba103a06"
+}

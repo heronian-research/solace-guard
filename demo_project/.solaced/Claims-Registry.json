@@ -1,0 +1,30 @@
+{
+  "claims": [
+    {
+      "claim_id": "claim-studio-e1",
+      "contested": false,
+      "expires_at": 1796536800,
+      "not_before": 1795500000,
+      "role": "STUDIO",
+      "status": "ACTIVE",
+      "steward_epoch": 1,
+      "worker_id": "worker-studio-01"
+    },
+    {
+      "claim_id": "claim-maintainer-e1",
+      "contested": false,
+      "expires_at": 1796536800,
+      "not_before": 1795500000,
+      "role": "OWNER-EDITOR",
+      "status": "ACTIVE",
+      "steward_epoch": 1,
+      "worker_id": "human-maintainer"
+    }
+  ],
+  "project_id": "solace-hearth-demo",
+  "schema": "solace.gate2.claims_registry.v1",
+  "sequence": 1,
+  "signature": "f7b7f9b46e3f7d03a100267bce9c092a29fb5d4a6d75e8d3d579dd2f26f61763d5872c46444b7878036f046da7a286d6513aeb76850bcc1d746956dcbe462b04",
+  "steward_epoch": 1,
+  "updated_at_unix": 1795500000
+}

@@ -1,0 +1,8 @@
+{
+  "project_id": "solace-hearth-demo",
+  "revoked": [],
+  "schema": "solace.gate2.revocation_list.v1",
+  "sequence": 0,
+  "signature": "712d5a6e8dc16673f1987efc82458dcecd210d35bf33aec1e1139ff2eda1bde8772d95d1b82ec1bc7d40961928c630fc5bed94a7413c46b16629a97afe029405",
+  "updated_at_unix": 1795500000
+}

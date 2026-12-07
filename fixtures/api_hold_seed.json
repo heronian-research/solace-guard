@@ -1,0 +1,25 @@
+{
+  "budget_total_usd": "500.000000",
+  "operations": [
+    {
+      "actual_usd": null,
+      "attempted_at_unix": 1795000000,
+      "client_request_id": "req-solace-api-20261118-a9f3",
+      "operation_id": "op-paid-gen-20261118-0001",
+      "reserved_usd": "0.100000",
+      "settled": "unknown",
+      "status": "HOLD_UNRESOLVED_TIMEOUT",
+      "steward_epoch": 1,
+      "t0_forecast_usd": "0.004875",
+      "uncertainty_note": "Provider timed out after accepting paid request; settlement is unknown. Reserve stands until T2 receipt reconciliation.",
+      "worker_id": "worker-prior-01"
+    }
+  ],
+  "per_call_ceiling_usd": "0.100000",
+  "project_id": "solace-api-continuity-reg",
+  "reserved_unresolved_usd": "0.100000",
+  "schema": "solace.gate2.api_ledger.v1",
+  "sequence": 1,
+  "settled_spend_usd": "0.610000",
+  "updated_at_unix": 1795616400
+}

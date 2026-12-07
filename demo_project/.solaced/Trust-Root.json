@@ -1,0 +1,10 @@
+{
+  "created_at_unix": 1795500000,
+  "created_at_utc": "2026-11-24T06:00:00Z",
+  "owner_public_key_hex": "e7494e56c462ebc562ccfac0283ae487e9cee53d4513bacac4c2493b83d1ca36",
+  "project_id": "solace-hearth-demo",
+  "schema": "solace.gate2.trust_root.v1",
+  "service_public_key_hex": "5ac922f567bd8ebf282dfd45abab975e0d490b7f7e23bffafbe3b8c2fd527c3b",
+  "signature": "4ba9b157c395c495903ca1a1d254a55db66581facef54b7d5badc877cf0ff1570a8f93232fb70ac9bccb03a569243fbbdcc953594a19859bfb8f54d78dcd450e",
+  "test_workshop": true
+}

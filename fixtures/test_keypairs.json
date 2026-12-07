@@ -1,0 +1,20 @@
+{
+  "keys": {
+    "forged_attacker_test": {
+      "public_key_hex": "f8b5adbe377d8fd51a73492087996143a38f186c79aeb55e2d5074139dd9770b",
+      "seed_hex": "a5d60536a1e781d49d7d1b68cb1528a21cb5abba017233f4cc2e2e2de974943c"
+    },
+    "owner_test": {
+      "public_key_hex": "e7494e56c462ebc562ccfac0283ae487e9cee53d4513bacac4c2493b83d1ca36",
+      "seed_hex": "cb6a8d28c0682a27fa8863e82c814901c44119b22e92fabb16d2a7bf8fd6f796"
+    },
+    "service_test": {
+      "public_key_hex": "5ac922f567bd8ebf282dfd45abab975e0d490b7f7e23bffafbe3b8c2fd527c3b",
+      "seed_hex": "3d65b586579ac454c0a9026fc63621e8bcb4e815c61dcf2ff02e299589663b16"
+    }
+  },
+  "note": "Freshly generated offline throwaway Ed25519 test keypairs for Gate 2 v2 verification only.",
+  "operational_authority": "NONE",
+  "schema": "solace.gate2.throwaway_test_keys.v1",
+  "throwaway_test_only": true
+}

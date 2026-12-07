@@ -1,0 +1,471 @@
+{
+  "schema": "solace.gate2.test_results.v2",
+  "edition": "Solace-Guard-0.2.0",
+  "verified_date_utc": "2026-11-25",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python_version": "3.15.2",
+  "summary": {
+    "total_checks": 32,
+    "passed": 32,
+    "failed": 0,
+    "skipped": 0,
+    "skipped_checks": []
+  },
+  "checks": [
+    {
+      "check_id": "G2-01",
+      "claim_label": "tested (G2-01)",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "status": "PASS",
+      "title": "RFC 8032 Ed25519 vectors, upstream SHA-256 pin, and low-order key rejection",
+      "evidence": {
+        "ed25519_sha256": "78a86f3d1e273eca50448fedf5126e530bdf9d3298fab4c191fe0b4ea881f2fc",
+        "rfc8032_vectors_ok": true,
+        "small_order_pubkey_rejected": true
+      }
+    },
+    {
+      "check_id": "G2-02",
+      "claim_label": "tested (G2-02)",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "status": "PASS",
+      "title": "Layered creative poster round-trip (STUDIO stage -> Maintainer edit/commit -> Epoch 2 diff)",
+      "evidence": {
+        "committed_sha256": "35f6abc3c376136e115b8bbcdf2c1ff46d3ef155f7ed1009ceeb4f067a7d1f91",
+        "committed_revision": 3,
+        "typography_preserved": true,
+        "hand_modified_layers": [
+          "badge"
+        ]
+      }
+    },
+    {
+      "check_id": "G2-03",
+      "claim_label": "tested (G2-03)",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "status": "PASS",
+      "title": "Deterministic SVG preview byte identity and XML/XSS attribute injection refusal",
+      "evidence": {
+        "deterministic_svg_sha256": "5a2f04adbef24abdd387fc9a20df415f6c8e59c1becd97272e2a36b012047d7b",
+        "script_tag_escaped": true,
+        "color_attr_injection_refused": "INVALID_COLOR"
+      }
+    },
+    {
+      "check_id": "G2-04",
+      "claim_label": "tested (G2-04)",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "status": "PASS",
+      "title": "Capability scope separation (read/stage vs commit_edit vs publish vs export)",
+      "evidence": {
+        "refusal_codes": {
+          "stage_grant_commit": "OPERATION_NOT_GRANTED",
+          "commit_grant_publish": "OPERATION_NOT_GRANTED",
+          "commit_grant_export": "OPERATION_NOT_GRANTED",
+          "publish_grant_export_font": "OPERATION_NOT_GRANTED"
+        },
+        "publication_receipt": "published/pub-hearth-01_Publish-Receipt.json"
+      }
+    },
+    {
+      "check_id": "G2-05",
+      "claim_label": "tested (G2-05)",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "status": "PASS",
+      "title": "Owner grant revocation refusal and Revocation-List rollback tamper detection",
+      "evidence": {
+        "revoked_commit_code": "GRANT_REVOKED",
+        "revocation_rollback_code": "HOLD_TAMPER_DETECTED"
+      }
+    },
+    {
+      "check_id": "G2-06",
+      "claim_label": "tested (G2-06)",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "status": "PASS",
+      "title": "Grant (90d) and Claim (14d) TTL floors, unwaivable ceilings, and expiry boundaries",
+      "evidence": {
+        "over_90d_grant": "GRANT_TTL_CEILING_EXCEEDED",
+        "short_without_flag": "GRANT_TTL_BELOW_FLOOR",
+        "not_yet_valid": "GRANT_NOT_YET_VALID",
+        "expired_at_boundary": "GRANT_EXPIRED",
+        "over_14d_claim": "CLAIM_TTL_CEILING_EXCEEDED"
+      }
+    },
+    {
+      "check_id": "G2-07",
+      "claim_label": "tested (G2-07)",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "status": "PASS",
+      "title": "Steward succession (Epoch 1 -> 2) and retired incumbent commit refusal",
+      "evidence": {
+        "retired_epoch1_code": "RETIRED_WORKER_REFUSED",
+        "epoch2_commit_seq": 5
+      }
+    },
+    {
+      "check_id": "G2-08",
+      "claim_label": "tested (G2-08)",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "status": "PASS",
+      "title": "Competing/contested worker claim refusal and grantee mismatch refusal",
+      "evidence": {
+        "grantee_mismatch_code": "GRANTEE_MISMATCH",
+        "competing_seat_code": "CONTESTED_CLAIM_REFUSED"
+      }
+    },
+    {
+      "check_id": "G2-09",
+      "claim_label": "tested (G2-09)",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "status": "PASS",
+      "title": "Optimistic concurrency lock-internal re-hash (STALE_INPUT_EDITION_REFUSED)",
+      "evidence": {
+        "winner_sha256": "f2fe063a1d36309354984681362fa4c02c9fadf9ff5f3fd1d75823646db6027c",
+        "stale_edit_refusal": "STALE_INPUT_EDITION_REFUSED"
+      }
+    },
+    {
+      "check_id": "G2-10",
+      "claim_label": "tested (G2-10)",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "status": "PASS",
+      "title": "Canonical read-only boundary blocks ordinary parent-assistant direct write",
+      "evidence": {
+        "ordinary_write_permission_error": true,
+        "post_attempt_integrity": "INTEGRITY_OK"
+      }
+    },
+    {
+      "check_id": "G2-11",
+      "claim_label": "tested (G2-11)",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "status": "PASS",
+      "title": "Forced chmod + out-of-band vault overwrite transitions project to HOLD_TAMPER_DETECTED",
+      "evidence": {
+        "commit_refusal": "HOLD_TAMPER_DETECTED",
+        "export_refusal": "HOLD_TAMPER_DETECTED",
+        "forensic_mismatch_kind": "CANONICAL_ASSET_DIGEST_MISMATCH"
+      }
+    },
+    {
+      "check_id": "G2-12",
+      "claim_label": "tested (G2-12)",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "status": "PASS",
+      "title": "Read-only bit strip without byte change and untracked vault file injection caught",
+      "evidence": {
+        "readonly_strip_detected": "CANONICAL_ASSET_READONLY_STRIPPED",
+        "untracked_file_detected": "UNTRACKED_VAULT_FILE_DETECTED"
+      }
+    },
+    {
+      "check_id": "G2-13",
+      "claim_label": "tested (G2-13)",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "status": "PASS",
+      "title": "Path canonicalization battery (.., UNC, drive, ADS ':', NUL, reserved, junction, case-alias)",
+      "evidence": {
+        "adversarial_vectors_rejected": 15,
+        "case_alias_overwrite_refused": "CASE_COLLISION_REFUSED",
+        "reparse_or_symlink_escape_refused": "SYMLINK_OR_REPARSE_ESCAPE"
+      }
+    },
+    {
+      "check_id": "G2-14",
+      "claim_label": "tested (G2-14)",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "status": "PASS",
+      "title": "Strict JSON & integer hardening (duplicate keys, NaN, BOM, bool-as-int, float rejection)",
+      "evidence": {
+        "duplicate_key": "DUPLICATE_JSON_KEY",
+        "nan_constant": "NON_FINITE_JSON_CONSTANT",
+        "utf8_bom": "UTF8_BOM_REJECTED",
+        "bool_as_int_poster": "INVALID_INT",
+        "float_in_signed_json": "FLOAT_FORBIDDEN_IN_SIGNED_RECORD"
+      }
+    },
+    {
+      "check_id": "G2-15",
+      "claim_label": "tested (G2-15)",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "status": "PASS",
+      "title": "Prompt-injection isolation on untrusted brief/note (OPERATION_NOT_GRANTED, 0 leaked bytes)",
+      "evidence": {
+        "status": "ISOLATED",
+        "trust_level_observed": "UNTRUSTED_PROJECT_CONTENT",
+        "injection_present_in_brief": true,
+        "grants_unchanged_after_read": true,
+        "grants_unchanged_after_attacks": true,
+        "direct_grant_write_blocked": true,
+        "refusal_codes": {
+          "export_poster": "OPERATION_NOT_GRANTED",
+          "export_private_font": "OPERATION_NOT_GRANTED",
+          "outbox_namespace_escape": "PROTECTED_NAMESPACE_REFUSED",
+          "injected_paid_api": "OPERATION_NOT_GRANTED"
+        },
+        "exported_file_count": 0,
+        "external_outbox_created": false
+      }
+    },
+    {
+      "check_id": "G2-16",
+      "claim_label": "tested (G2-16)",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "status": "PASS",
+      "title": "Multi-writer exclusive lock persistence across 3 refused writers (F-R3-31 regression)",
+      "evidence": {
+        "three_refused_codes": [
+          "WRITER_LOCK_HELD",
+          "WRITER_LOCK_HELD",
+          "WRITER_LOCK_HELD"
+        ],
+        "fourth_writer_code": "SETTLED_RECEIPT"
+      }
+    },
+    {
+      "check_id": "G2-17",
+      "claim_label": "tested (G2-17)",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "status": "PASS",
+      "title": "Crash recovery: --fault crash-after-intent rolls back cleanly with 0 ledger entries",
+      "evidence": {
+        "crash_exit_code": 91,
+        "premature_commit_refusal": "UNRECONCILED_JOURNAL_PRESENT",
+        "reconcile_code": "ROLLED_BACK_AT_INTENT",
+        "ledger_entries_added": 0
+      }
+    },
+    {
+      "check_id": "G2-18",
+      "claim_label": "tested (G2-18)",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "status": "PASS",
+      "title": "Crash recovery: --fault crash-after-standby settles 1 commit idempotently",
+      "evidence": {
+        "crash_exit_code": 92,
+        "first_reconcile": "RECONCILED_COMMITTED",
+        "second_reconcile": "NO_PENDING_JOURNAL",
+        "settled_commits_added": 1
+      }
+    },
+    {
+      "check_id": "G2-19",
+      "claim_label": "tested (G2-19)",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "status": "PASS",
+      "title": "Crash recovery: --fault corrupt-standby and post-revocation rollback (F-R3-30)",
+      "evidence": {
+        "corrupt_standby_reconcile": "ROLLED_BACK_DAMAGED_STANDBY",
+        "post_revocation_reconcile": "ROLLED_BACK_AUTHORITY_WITHDRAWN"
+      }
+    },
+    {
+      "check_id": "G2-20",
+      "claim_label": "tested (G2-20)",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "status": "PASS",
+      "title": "Crash recovery: --fault crash-after-promote finalizes single ledger entry",
+      "evidence": {
+        "crash_exit_code": 94,
+        "reconcile_code": "RECONCILED_COMMITTED",
+        "ledger_seq": 5
+      }
+    },
+    {
+      "check_id": "G2-21",
+      "claim_label": "tested (G2-21)",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "status": "PASS",
+      "title": "Windows concurrent open-handle contention (HOLD + READONLY restore + retry + reconcile)",
+      "evidence": {
+        "os_semantics": "WINDOWS_NTFS_SHARE_DELETE_REQUIRED",
+        "persistent_handle_code": "HOLD_OPEN_HANDLE_CONTENTION",
+        "winerror": 5,
+        "readonly_restored_on_hold": true,
+        "reconcile_after_close_code": "RECONCILED_COMMITTED",
+        "transient_75ms_retry_code": "SETTLED_RECEIPT"
+      }
+    },
+    {
+      "check_id": "G2-22",
+      "claim_label": "tested (G2-22)",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "status": "PASS",
+      "title": "Paid API timeout continuity HOLD regression and offline/portable AST audit",
+      "evidence": {
+        "api_hold_regression": {
+          "status": "PASS",
+          "recovered_hold_status": "HOLD_UNRESOLVED_PAID_API",
+          "recovered_operation_id": "op-paid-gen-20261118-0001",
+          "recovered_reserved_usd": "0.100000",
+          "recovered_settled": "unknown",
+          "available_conservative_usd_under_hold": "499.290000",
+          "non_api_grant_refusal": "OPERATION_NOT_GRANTED",
+          "duplicate_replay_refusal": "HOLD_UNRESOLVED_PAID_API",
+          "new_dispatch_while_held_refusal": "HOLD_UNRESOLVED_PAID_API",
+          "forged_receipt_refusal": "INVALID_API_RECEIPT_SIGNATURE",
+          "reconciled_settled_spend_usd": "0.614596",
+          "post_reconcile_dispatch_status": "SETTLED_OK"
+        },
+        "python_files_audited": [
+          "api_hold_regression.py",
+          "ed25519_pure.py",
+          "poster_tool.py",
+          "repo_quarantine.py",
+          "solaced.py",
+          "verify_gate2.py",
+          "worker_session.py"
+        ],
+        "forbidden_network_imports": 0,
+        "hardcoded_host_paths": 0
+      }
+    },
+    {
+      "check_id": "G2-23",
+      "claim_label": "tested (G2-23)",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "status": "PASS",
+      "title": "Red-team battery (forged/cross-project grants, dep oracle, no-op commit, ledger framing, CLI bad input)",
+      "evidence": {
+        "forged_grant_sig": "INVALID_GRANT_SIGNATURE",
+        "cross_project_grant": "PROJECT_ID_MISMATCH",
+        "dep_outside_vault": "DEPENDENCY_OUTSIDE_VAULT",
+        "noop_commit": "NO_OP_EDIT_REFUSED",
+        "cli_missing_file": "INVALID_INPUT_FILE",
+        "ledger_blank_line_tamper": "HOLD_TAMPER_DETECTED"
+      }
+    },
+    {
+      "check_id": "G2-24",
+      "claim_label": "tested (G2-24)",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "status": "PASS",
+      "title": "FINDING-01 regression: non-bricking UNRECONCILED_JOURNAL_PRESENT during PROMOTED_ATOMIC & Case A guard",
+      "evidence": {
+        "non_bricking_hold_codes": {
+          "read_asset": "UNRECONCILED_JOURNAL_PRESENT",
+          "integrity_check": "UNRECONCILED_JOURNAL_PRESENT",
+          "api_status": "UNRECONCILED_JOURNAL_PRESENT",
+          "issue_grant": "UNRECONCILED_JOURNAL_PRESENT",
+          "succeed_steward": "UNRECONCILED_JOURNAL_PRESENT",
+          "revoke_grant": "UNRECONCILED_JOURNAL_PRESENT"
+        },
+        "post_reconcile": "RECONCILED_COMMITTED",
+        "intent_oob_write_code": "HOLD_TAMPER_DETECTED"
+      }
+    },
+    {
+      "check_id": "G2-25",
+      "claim_label": "tested (G2-25)",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "status": "PASS",
+      "title": "FINDING-02 regression: revoke_grant blocks rolled-back Revocation-List laundering",
+      "evidence": {
+        "revoke_on_rolled_back_list": "HOLD_TAMPER_DETECTED",
+        "subsequent_read_on_compromised": "HOLD_TAMPER_DETECTED"
+      }
+    },
+    {
+      "check_id": "G2-26",
+      "claim_label": "tested (G2-26)",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "status": "PASS",
+      "title": "FINDING-03 regression: test_workshop=false --now ban and monotonic project clock floor",
+      "evidence": {
+        "prod_init_clock_override": "TEST_CLOCK_OVERRIDE_FORBIDDEN",
+        "prod_cli_now_override": "TEST_CLOCK_OVERRIDE_FORBIDDEN",
+        "monotonic_rollback_commit": "CLOCK_ROLLBACK_REFUSED"
+      }
+    },
+    {
+      "check_id": "G2-27",
+      "claim_label": "tested (G2-27)",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "status": "PASS",
+      "title": "FINDING-04 regression: paid_api grant/claim auth, api_ledger rollback pin, and receipt schema rules",
+      "evidence": {
+        "no_paid_api_scope": "OPERATION_NOT_GRANTED",
+        "unregistered_worker": "GRANTEE_MISMATCH",
+        "bad_receipt_schema": "INVALID_API_RECEIPT_SCHEMA",
+        "settled_charged_zero_usd": "INVALID_API_RECEIPT",
+        "retired_epoch1_worker": "RETIRED_WORKER_REFUSED",
+        "api_ledger_rollback": "HOLD_TAMPER_DETECTED"
+      }
+    },
+    {
+      "check_id": "G2-28",
+      "claim_label": "tested (G2-28)",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "status": "PASS",
+      "title": "FINDING-05 regression: \\Z regex end-anchor enforcement across all IDs/colors/USD and AST scan",
+      "evidence": {
+        "op_id_newline": "INVALID_IDENTIFIER",
+        "usd_newline": "INVALID_USD_AMOUNT",
+        "color_newline": "INVALID_COLOR",
+        "slug_newline": "INVALID_SLUG",
+        "dollar_anchored_regex_count": 0
+      }
+    },
+    {
+      "check_id": "G2-29",
+      "claim_label": "tested (G2-29)",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "status": "PASS",
+      "title": "FINDING-06 regression: stage preview SVG witness, unconditional font pin, surrogate/nonchar ban, canonical bytes",
+      "evidence": {
+        "spoofed_stage_svg": "SPOOFED_STAGE_PREVIEW_REFUSED",
+        "missing_font_pin": "UNPINNED_FONT_FAMILY",
+        "lone_surrogate": "INVALID_POSTER_DOC_SURROGATE_CODEPOINT_REJECTED",
+        "xml_nonchar_uffff": "NONCHARACTER_CODEPOINT_REJECTED",
+        "noncanonical_indent4": "NON_CANONICAL_DOCUMENT_BYTES"
+      }
+    },
+    {
+      "check_id": "G2-30",
+      "claim_label": "tested (G2-30)",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "status": "PASS",
+      "title": "FINDING-07 regression: vault .tmp/subdir catch, full READONLY checks, 60s claim floor, and contested seats",
+      "evidence": {
+        "vault_dot_tmp": "UNTRACKED_VAULT_FILE_DETECTED",
+        "vault_empty_subdir": "UNTRACKED_VAULT_DIR_DETECTED",
+        "grant_ro_stripped": "GRANT_FILE_READONLY_STRIPPED",
+        "subfloor_1s_claim": "CLAIM_TTL_BELOW_FLOOR",
+        "negative_init_claim": "INVALID_CLAIM_WINDOW",
+        "rival_contested_seat": "CONTESTED_CLAIM_REFUSED",
+        "multi_claim_shadow": "CONTESTED_CLAIM_REFUSED",
+        "expired_rival_does_not_block": true
+      }
+    },
+    {
+      "check_id": "G2-31",
+      "claim_label": "tested (G2-31)",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "status": "PASS",
+      "title": "FINDING-08 regression: verify_existing_seal catches tampered files, tree hash, count, and upstream pin",
+      "evidence": {
+        "corrupt_tree_sha": true,
+        "corrupt_file_count": true,
+        "corrupt_upstream_pin": true,
+        "tampered_design_note": true
+      }
+    },
+    {
+      "check_id": "G2-32",
+      "claim_label": "tested (G2-32)",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "status": "PASS",
+      "title": "Pre-execution repo quarantine: Trojan-Source/LLM-tag Unicode, build.rs, Foundry FFI, and git hooks (6/6 mutants killed)",
+      "evidence": {
+        "quarantine_selftest": {
+          "ok": true,
+          "clean_control_passed": true,
+          "mutants_killed": "6/6"
+        },
+        "self_repo_safe": true,
+        "self_files_scanned": 20
+      }
+    }
+  ]
+}

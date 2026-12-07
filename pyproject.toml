@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "solace-guard"
+version = "0.2.0"
+description = "Zero-dependency capability governance, crash-reconciling audit continuity, and untrusted-repo quarantine for small organizations using AI coding and security assistants."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+keywords = ["security", "capability-governance", "audit", "prompt-injection", "ed25519", "quarantine"]
+dependencies = []
