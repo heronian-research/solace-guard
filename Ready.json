@@ -1,6 +1,6 @@
 {
   "schema": "solace.gate2.ready_manifest.v2",
-  "edition": "Solace-Guard-0.2.1",
+  "edition": "Solace-Guard-0.2.2",
   "operational_authority": "NONE",
   "verified_date_utc": "2026-12-08",
   "platform_tested": "Windows-11-10.0.26300-SP0 | Python 3.15.2",
@@ -251,7 +251,7 @@
     }
   ],
   "file_count_excluding_ready_json": 41,
-  "manifest_tree_sha256": "c7e1d7c424986784eca4bcff147e069dbd71df1a13df5a77d1b694a39c32088a",
+  "manifest_tree_sha256": "2da309ea4151310b3dc71487534daf1d5cb731d1fbc5127d54e07baed8fd8f3c",
   "files": [
     {
       "relpath": ".gitignore",
@@ -270,18 +270,18 @@
     },
     {
       "relpath": "README.md",
-      "size_bytes": 6552,
-      "sha256": "5b0071d8c945ac1eb89d67262c21662b192d564a80f3fb6618ff3377d3e10e5f"
+      "size_bytes": 6722,
+      "sha256": "47d3232fb5e8e39c0444a09383e889ce13f7fed9420564b5872196191bdddf43"
     },
     {
       "relpath": "Return.md",
       "size_bytes": 8060,
-      "sha256": "c5d8ff45c8aae40d3ab92b575181df79fea5c741d231662dd170be4857182db3"
+      "sha256": "3005cb3c81845bb9677ef5f10c3654ec8a5f34630b594e1b16b51de07f07d255"
     },
     {
       "relpath": "Test-Results.json",
       "size_bytes": 17764,
-      "sha256": "e3bc799272209131d708133dbb0dbfbf1534f8dd16063622cc716b9f86231fda"
+      "sha256": "0b32f34714dca2db755c24f26219b664cc31f98c377e833ff348949bbe4958a7"
     },
     {
       "relpath": "api_hold_regression.py",
@@ -436,7 +436,7 @@
     {
       "relpath": "pyproject.toml",
       "size_bytes": 525,
-      "sha256": "5ccdd1780d5550e136d83ca0f6b3f22bafc85f1bc822b08c4354e1bd3f5832b2"
+      "sha256": "425498869b95324f3730816308c625e7d88bf08035c7750ba75c6f826d6099ba"
     },
     {
       "relpath": "repo_quarantine.py",
@@ -451,7 +451,7 @@
     {
       "relpath": "verify_gate2.py",
       "size_bytes": 111325,
-      "sha256": "42fee0656b7b7556c7dcfe54e9249ed608fadec1a8d9164de54173dcd32acde1"
+      "sha256": "17750d2e0fcbe2f7c13b81cffd7ddc4aa30e75fce53c3530473cecfeb88341b3"
     },
     {
       "relpath": "worker_session.py",

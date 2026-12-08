@@ -4,8 +4,8 @@
 
 - **License:** `Apache-2.0`
 - **Runtime Dependencies:** `0` third-party packages (`100%` Python `>= 3.10` standard library, offline-first, `0` network sockets)
-- **Cross-Platform:** Windows 11 (`msvcrt` + NTFS reparse/ACL awareness) and Linux/macOS (`fcntl` + POSIX modes)
-- **Verified Controls:** **`32/32` deterministic verification suites (`37` adversarial & mutation-killing checks)** sealed in [`Ready.json`](Ready.json) and [`Return.md`](Return.md)
+- **Platform Support:** Verified on Windows 11 (`msvcrt` + NTFS reparse/ACL checks recorded in [`Ready.json`](Ready.json)); pure-stdlib Linux/macOS (`fcntl` + POSIX mode) support included
+- **Verified Controls:** **`32/32` deterministic verification suites (including `6/6` quarantine negative-mutant kills in `G2-32`)** sealed in [`Ready.json`](Ready.json) and [`Return.md`](Return.md)
 
 ---
 
@@ -19,13 +19,13 @@ Mainstream AI wrappers break down for small teams in three predictable ways:
 2. **Ambient Permission & Contributor Churn (`solaced.py` + `ed25519_pure.py`):** Ordinary agent sessions inherit full user-level authority to overwrite canonical files, exfiltrate private assets when reading untrusted briefs, or keep acting after a contractor or model role has been rotated out.
 3. **Crash & API-Timeout Amnesia (`solaced.py` + `api_hold_regression.py`):** When a process crashes mid-commit or a paid model API times out after accepting a request, chat-bound tools either corrupt working trees or blindly retry and double-spend scarce nonprofit budgets.
 
-`solace-guard` solves all three in `< 6,500` lines of auditable, zero-dependency Python standard library code.
+`solace-guard` solves all three in `5,632` lines of zero-dependency Python engine code (`8,098` tracked Python lines including the `2,466`-line `verify_gate2.py` verification harness).
 
 ---
 
 ## 30-Second Quickstart (100% Read-Only Offline Verification)
 
-Clone the repository and run the full cryptographic seal check + 32-suite (`37`-control) adversarial harness in an isolated temporary sandbox (mutating zero bytes in the repository):
+Clone the repository and run the full cryptographic seal check + 32-suite adversarial & mutation-killing harness in an isolated temporary sandbox (mutating zero bytes in the repository):
 
 ```sh
 python -I -B -X utf8 verify_gate2.py

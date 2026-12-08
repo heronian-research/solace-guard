@@ -1,6 +1,6 @@
 {
   "schema": "solace.gate2.test_results.v2",
-  "edition": "Solace-Guard-0.2.1",
+  "edition": "Solace-Guard-0.2.2",
   "verified_date_utc": "2026-12-08",
   "platform": "Windows-11-10.0.26300-SP0",
   "python_version": "3.15.2",
