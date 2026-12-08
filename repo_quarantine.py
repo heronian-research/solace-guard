@@ -1,6 +1,7 @@
 """Pre-Compile Untrusted-Repository Quarantine Scanner (Anti-Prompt-Injection & Anti-Build-Escape).
 
-Run BEFORE invoking cargo, forge, npm, or Swarm workers on any downloaded repository on untrusted external repositories.
+Run `--scan <repo_root>` BEFORE invoking cargo, forge, npm, or AI coding assistants on any untrusted external repository checkout.
+Default no-argument execution runs the built-in temporary-fixture self-test only (`scanned_user_repository: false`) and refuses bare positional arguments fail-closed (exit code 2).
 Enforces 5 deterministic fail-closed gates:
   1. Zero Trojan-Source / LLM-Prompt-Injection invisible or bidirectional Unicode characters.
   2. Rust compile-time code execution guard (flags any build.rs, proc-macro=true, or .cargo/config* runner/wrapper).
@@ -10,6 +11,7 @@ Enforces 5 deterministic fail-closed gates:
 """
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import os
@@ -55,8 +57,25 @@ def scan_untrusted_repo(repo_root: str | Path, allowlisted_build_sha256: set[str
     compile_hooks_requiring_review: list[dict] = []
     files_scanned = 0
 
-    if not root.exists():
-        raise FileNotFoundError(f"Repo root does not exist: {root}")
+    try:
+        st_root = os.lstat(root)
+    except FileNotFoundError:
+        raise FileNotFoundError(f"Repo root does not exist: {root}") from None
+
+    root_attrs = getattr(st_root, "st_file_attributes", 0)
+    if stat.S_ISLNK(st_root.st_mode) or (root_attrs & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0x400)):
+        violations.append({"gate": "NTFS_REPARSE_OR_SYMLINK", "path": ".", "detail": "Root path itself is a symlink or NTFS junction"})
+        return {
+            "safe_to_compile": False,
+            "files_scanned": 0,
+            "violation_count": len(violations),
+            "violations": violations,
+            "unreviewed_compile_hooks_count": 0,
+            "unreviewed_compile_hooks": [],
+        }
+
+    if not stat.S_ISDIR(st_root.st_mode):
+        raise NotADirectoryError(f"Repo root is not a directory: {root}")
 
     for dp, dns, fns in os.walk(root, followlinks=False):
         for entry_name, is_dir in [*( (d, True) for d in dns ), *( (f, False) for f in fns )]:
@@ -184,10 +203,52 @@ def run_quarantine_selftest() -> dict:
                 raise RuntimeError(f"Mutant survived quarantine: {name}")
             killed += 1
 
-        return {"ok": True, "clean_control_passed": True, "mutants_killed": f"{killed}/{len(mutants)}"}
+        return {
+            "mode": "SELF_TEST_ONLY",
+            "scanned_user_repository": False,
+            "ok": True,
+            "clean_control_passed": True,
+            "mutants_killed": f"{killed}/{len(mutants)}",
+        }
     finally:
         shutil.rmtree(td, ignore_errors=True)
 
 
-if __name__ == "__main__":
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        description=(
+            "Pre-execution untrusted-repository quarantine scanner. "
+            "Runs the built-in fixture self-test when invoked with no arguments (does not scan your repository); "
+            "pass --scan <repo_root> to scan an external checkout."
+        )
+    )
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument(
+        "--self-test",
+        action="store_true",
+        help="Run the built-in temporary-fixture self-test (default when no arguments are passed).",
+    )
+    mode.add_argument(
+        "--scan",
+        metavar="REPO_ROOT",
+        default=None,
+        help="Scan an untrusted repository checkout directory and exit non-zero (1) on any violation or unreviewed compile hook.",
+    )
+    args = parser.parse_args(argv)
+
+    if args.scan is not None:
+        try:
+            report = scan_untrusted_repo(args.scan)
+        except (FileNotFoundError, NotADirectoryError, OSError) as exc:
+            err_doc = {"safe_to_compile": False, "error": type(exc).__name__, "detail": str(exc)}
+            print(json.dumps(err_doc, indent=2), file=sys.stderr)
+            return 2
+        print(json.dumps(report, indent=2))
+        return 0 if report["safe_to_compile"] else 1
+
     print(json.dumps(run_quarantine_selftest(), indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

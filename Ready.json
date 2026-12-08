@@ -1,8 +1,8 @@
 {
   "schema": "solace.gate2.ready_manifest.v2",
-  "edition": "Solace-Guard-0.2.0",
+  "edition": "Solace-Guard-0.2.1",
   "operational_authority": "NONE",
-  "verified_date_utc": "2026-11-25",
+  "verified_date_utc": "2026-12-08",
   "platform_tested": "Windows-11-10.0.26300-SP0 | Python 3.15.2",
   "upstream_pins": {
     "ed25519_pure.py": {
@@ -21,7 +21,7 @@
   },
   "portability_guardrails": {
     "max_folder_depth_below_outputs": 2,
-    "max_full_path_chars": 166,
+    "max_full_path_chars": 158,
     "bytecode_files_present": 0
   },
   "claims": [
@@ -247,11 +247,11 @@
       "label": "tested (G2-32)",
       "status": "PASS",
       "platform": "Windows-11-10.0.26300-SP0",
-      "statement": "Pre-execution repo quarantine: Trojan-Source/LLM-tag Unicode, build.rs, Foundry FFI, and git hooks (6/6 mutants killed)"
+      "statement": "Pre-execution repo quarantine: Trojan-Source/LLM-tag Unicode, build.rs, Foundry FFI, git hooks, and fail-closed --scan CLI"
     }
   ],
   "file_count_excluding_ready_json": 41,
-  "manifest_tree_sha256": "91c0d4790f7c4bdd547b0e34245f322b565f49d76069e343a8c961d60a497496",
+  "manifest_tree_sha256": "c7e1d7c424986784eca4bcff147e069dbd71df1a13df5a77d1b694a39c32088a",
   "files": [
     {
       "relpath": ".gitignore",
@@ -270,18 +270,18 @@
     },
     {
       "relpath": "README.md",
-      "size_bytes": 6265,
-      "sha256": "8629073543ac78749ec60527d224b061cec7b51dad9dc220ce660865359f830b"
+      "size_bytes": 6552,
+      "sha256": "5b0071d8c945ac1eb89d67262c21662b192d564a80f3fb6618ff3377d3e10e5f"
     },
     {
       "relpath": "Return.md",
-      "size_bytes": 8057,
-      "sha256": "2afaf58e4489efc5fad1ded3fbb3914889e2c9631d4a52c43d1f3bcd669a198a"
+      "size_bytes": 8060,
+      "sha256": "c5d8ff45c8aae40d3ab92b575181df79fea5c741d231662dd170be4857182db3"
     },
     {
       "relpath": "Test-Results.json",
-      "size_bytes": 17490,
-      "sha256": "13e8cd532e4a18fd53e744085e4ef234139fa13df9adf58f1e17cdedb5874529"
+      "size_bytes": 17764,
+      "sha256": "e3bc799272209131d708133dbb0dbfbf1534f8dd16063622cc716b9f86231fda"
     },
     {
       "relpath": "api_hold_regression.py",
@@ -436,12 +436,12 @@
     {
       "relpath": "pyproject.toml",
       "size_bytes": 525,
-      "sha256": "a1951c5fd3e860969ccf7b7852dbfab236f714815b3eae5459677badb8bb7edc"
+      "sha256": "5ccdd1780d5550e136d83ca0f6b3f22bafc85f1bc822b08c4354e1bd3f5832b2"
     },
     {
       "relpath": "repo_quarantine.py",
-      "size_bytes": 9272,
-      "sha256": "0859454270721de3cfacafedf5e92dce79aba77ae6b8a022b6a6f831550ca725"
+      "size_bytes": 11731,
+      "sha256": "440c35392b2b645e23a11ccc7a3cd68271cb55d013ac91033cb93987c33c8306"
     },
     {
       "relpath": "solaced.py",
@@ -450,8 +450,8 @@
     },
     {
       "relpath": "verify_gate2.py",
-      "size_bytes": 108893,
-      "sha256": "62f61f96686f93953c28305221390d8c152787078a501932d71cc90d4dfaf208"
+      "size_bytes": 111325,
+      "sha256": "42fee0656b7b7556c7dcfe54e9249ed608fadec1a8d9164de54173dcd32acde1"
     },
     {
       "relpath": "worker_session.py",

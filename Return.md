@@ -1,11 +1,11 @@
 # Solace Guard (`solace-guard`) — Verification Report
 
-- **Edition:** `Solace-Guard-0.2.0` (`operational_authority: NONE`)
+- **Edition:** `Solace-Guard-0.2.1` (`operational_authority: NONE`)
 - **License & Runtime:** `Apache-2.0` · `100%` Python Standard Library (`0` third-party packages, `0` network sockets)
 - **Platform Exercised:** `Windows-11-10.0.26300-SP0` · Python `3.15.2`
 - **Verification Outcome:** **`32/32 PASS`** (`0` failed, `0` skipped)
 - **Upstream `ed25519_pure.py` Pin:** `78a86f3d1e273eca50448fedf5126e530bdf9d3298fab4c191fe0b4ea881f2fc` (`byte_identical = true`)
-- **Portable Package Audit:** max folder depth below `outputs/` = `2` (`<= 5`), max path length = `166` (`< 240`), `.pyc`/`__pycache__` = `0`, network imports = `0`
+- **Portable Package Audit:** max folder depth below `outputs/` = `2` (`<= 5`), max path length = `158` (`< 240`), `.pyc`/`__pycache__` = `0`, network imports = `0`
 
 ## 1. Executed Gate 2 Controls (`G2-01` .. `G2-32`)
 
@@ -42,7 +42,7 @@
 | `G2-29` | `PASS` | `tested (G2-29)` | FINDING-06 regression: stage preview SVG witness, unconditional font pin, surrogate/nonchar ban, canonical bytes |
 | `G2-30` | `PASS` | `tested (G2-30)` | FINDING-07 regression: vault .tmp/subdir catch, full READONLY checks, 60s claim floor, and contested seats |
 | `G2-31` | `PASS` | `tested (G2-31)` | FINDING-08 regression: verify_existing_seal catches tampered files, tree hash, count, and upstream pin |
-| `G2-32` | `PASS` | `tested (G2-32)` | Pre-execution repo quarantine: Trojan-Source/LLM-tag Unicode, build.rs, Foundry FFI, and git hooks (6/6 mutants killed) |
+| `G2-32` | `PASS` | `tested (G2-32)` | Pre-execution repo quarantine: Trojan-Source/LLM-tag Unicode, build.rs, Foundry FFI, git hooks, and fail-closed --scan CLI |
 
 ## 2. Summary of `v2` Adversarial Remediation (`FINDING-01` .. `FINDING-08`)
 
@@ -53,14 +53,14 @@
 - **`FINDING-05` (`G2-28`):** Every validation regex in `v2/` uses `\A...\Z` (`0` `$`-anchored regexes in AST), rejecting trailing `\n` across all IDs, hashes, colors, slugs, and USD amounts.
 - **`FINDING-06` (`G2-29`):** Rejects lone UTF-16 surrogates, C0/C1 controls, and XML noncharacters (`U+FFFE`/`U+FFFF`); enforces unconditional font pinning, canonical `.solace-doc.json` bytes, and deterministic `render_svg_bytes` stage preview verification (`SPOOFED_STAGE_PREVIEW_REFUSED`).
 - **`FINDING-07` (`G2-30`):** Flags `vault/.tmp.*` files and untracked/empty subdirectories, checks `READONLY` across all `.solaced/` files and `Grants/*.json`, enforces `[60s, 14d]` claim windows everywhere, and blocks multi-claim / contested-seat shadowing while ignoring expired rivals.
-- **`FINDING-08` (`G2-31`):** Default `verify_gate2.py` is 100% read-only on `v2/` and verifies `Ready.json` (`files`, `file_count_excluding_ready_json`, `manifest_tree_sha256`, `upstream_pins`) before and after running all 31 controls.
+- **`FINDING-08` (`G2-31`):** Default `verify_gate2.py` is 100% read-only on `v2/` and verifies `Ready.json` (`files`, `file_count_excluding_ready_json`, `manifest_tree_sha256`, `upstream_pins`) before and after running all 32 controls.
 - **Staged Demo Project (`demo_project/`):** Initialized at ledger seq `5` with STUDIO drafts staged and unresolved API-Hold (`op-paid-gen-20261118-0001`, `reserved_usd = 0.100000`, `settled = unknown`).
 
 ## 3. Exact Offline Verification Commands (100% Read-Only Default)
 
 ```sh
 # Run from repository root (or pass --root <repo_dir>)
-# Default invocation is 100% read-only: verifies Ready.json seal AND runs all 31 checks!
+# Default invocation is 100% read-only: verifies Ready.json seal AND runs all 32 checks!
 python -I -B -X utf8 verify_gate2.py
 python -I -B -X utf8 verify_gate2.py --verify-seal
 

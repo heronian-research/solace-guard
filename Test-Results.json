@@ -1,7 +1,7 @@
 {
   "schema": "solace.gate2.test_results.v2",
-  "edition": "Solace-Guard-0.2.0",
-  "verified_date_utc": "2026-11-25",
+  "edition": "Solace-Guard-0.2.1",
+  "verified_date_utc": "2026-12-08",
   "platform": "Windows-11-10.0.26300-SP0",
   "python_version": "3.15.2",
   "summary": {
@@ -456,15 +456,22 @@
       "claim_label": "tested (G2-32)",
       "platform": "Windows-11-10.0.26300-SP0",
       "status": "PASS",
-      "title": "Pre-execution repo quarantine: Trojan-Source/LLM-tag Unicode, build.rs, Foundry FFI, and git hooks (6/6 mutants killed)",
+      "title": "Pre-execution repo quarantine: Trojan-Source/LLM-tag Unicode, build.rs, Foundry FFI, git hooks, and fail-closed --scan CLI",
       "evidence": {
         "quarantine_selftest": {
+          "mode": "SELF_TEST_ONLY",
+          "scanned_user_repository": false,
           "ok": true,
           "clean_control_passed": true,
           "mutants_killed": "6/6"
         },
         "self_repo_safe": true,
-        "self_files_scanned": 20
+        "self_files_scanned": 42,
+        "cli_no_arg_selftest_rc": 0,
+        "cli_bare_positional_refused_rc": 2,
+        "cli_scan_clean_rc": 0,
+        "cli_scan_infected_rc": 1,
+        "cli_scan_non_dir_refused_rc": 2
       }
     }
   ]

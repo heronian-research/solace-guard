@@ -1,16 +1,17 @@
 """Read-Only Offline Verification Suite for SolaceOS Hosted Gate 2 (`verify_gate2.py`, `v2`).
 
-Runs 31 deterministic positive, refusal, out-of-band tamper, path-confinement,
+Runs 32 deterministic positive, refusal, out-of-band tamper, path-confinement,
 parser-hardening, prompt-injection, multi-writer lock, crash-recovery, Windows
 concurrent open-handle contention, paid-API continuity, and red-team regression
-checks (`G2-01` .. `G2-31`, including explicit regressions `G2-24` .. `G2-31` for
-all 8 Independent Adversarial Audit findings `FINDING-01` .. `FINDING-08`).
+checks (`G2-01` .. `G2-32`, including explicit regressions `G2-24` .. `G2-31` for
+all 8 Independent Adversarial Audit findings `FINDING-01` .. `FINDING-08` and `G2-32`
+pre-execution repository quarantine + fail-closed `--scan` CLI checks).
 
 Default Invocation (100% Read-Only on `v2/`, per `FINDING-08`):
   python -I -B -X utf8 verify_gate2.py
     - Verifies `Ready.json` seal (`files`, `file_count_excluding_ready_json`,
       `manifest_tree_sha256`, and `upstream_pins`) BEFORE and AFTER running all
-      31 checks in an isolated temporary sandbox, mutating ZERO bytes in `v2/`.
+      32 checks in an isolated temporary sandbox, mutating ZERO bytes in `v2/`.
 
 Builder Seal Mode (explicit flag required to write `fixtures/`, `demo_project/`,
 `Test-Results.json`, `Return.md`, and `Ready.json`):
@@ -48,7 +49,7 @@ import solaced
 import worker_session
 
 
-EDITION_ID = "Solace-Guard-0.2.0"
+EDITION_ID = "Solace-Guard-0.2.1"
 UPSTREAM_ED25519_RELPATH = "ed25519_pure.py"
 UPSTREAM_ED25519_SHA256 = "78a86f3d1e273eca50448fedf5126e530bdf9d3298fab4c191fe0b4ea881f2fc"
 
@@ -2030,14 +2031,14 @@ def render_return_md(
         "- **`FINDING-05` (`G2-28`):** Every validation regex in `v2/` uses `\\A...\\Z` (`0` `$`-anchored regexes in AST), rejecting trailing `\\n` across all IDs, hashes, colors, slugs, and USD amounts.",
         "- **`FINDING-06` (`G2-29`):** Rejects lone UTF-16 surrogates, C0/C1 controls, and XML noncharacters (`U+FFFE`/`U+FFFF`); enforces unconditional font pinning, canonical `.solace-doc.json` bytes, and deterministic `render_svg_bytes` stage preview verification (`SPOOFED_STAGE_PREVIEW_REFUSED`).",
         "- **`FINDING-07` (`G2-30`):** Flags `vault/.tmp.*` files and untracked/empty subdirectories, checks `READONLY` across all `.solaced/` files and `Grants/*.json`, enforces `[60s, 14d]` claim windows everywhere, and blocks multi-claim / contested-seat shadowing while ignoring expired rivals.",
-        "- **`FINDING-08` (`G2-31`):** Default `verify_gate2.py` is 100% read-only on `v2/` and verifies `Ready.json` (`files`, `file_count_excluding_ready_json`, `manifest_tree_sha256`, `upstream_pins`) before and after running all 31 controls.",
+        "- **`FINDING-08` (`G2-31`):** Default `verify_gate2.py` is 100% read-only on `v2/` and verifies `Ready.json` (`files`, `file_count_excluding_ready_json`, `manifest_tree_sha256`, `upstream_pins`) before and after running all 32 controls.",
         f"- **Staged Demo Project (`demo_project/`):** Initialized at ledger seq `{demo_info['integrity']['ledger_seq']}` with STUDIO drafts staged and unresolved API-Hold (`op-paid-gen-20261118-0001`, `reserved_usd = 0.100000`, `settled = unknown`).",
         "",
         "## 3. Exact Offline Verification Commands (100% Read-Only Default)",
         "",
         "```sh",
         "# Run from repository root (or pass --root <repo_dir>)",
-        "# Default invocation is 100% read-only: verifies Ready.json seal AND runs all 31 checks!",
+        "# Default invocation is 100% read-only: verifies Ready.json seal AND runs all 32 checks!",
         "python -I -B -X utf8 verify_gate2.py",
         "python -I -B -X utf8 verify_gate2.py --verify-seal",
         "",
@@ -2098,7 +2099,7 @@ def build_ready_manifest(
         "schema": "solace.gate2.ready_manifest.v2",
         "edition": EDITION_ID,
         "operational_authority": "NONE",
-        "verified_date_utc": "2026-11-25",
+        "verified_date_utc": "2026-12-08",
         "platform_tested": f"{results_doc['platform']} | Python {results_doc['python_version']}",
         "upstream_pins": {
             "ed25519_pure.py": {
@@ -2187,10 +2188,53 @@ def verify_existing_seal(v2_dir: Path) -> dict[str, Any]:
 
 def check_g2_32_repo_quarantine(_v2_dir: Path, _scratch: Path, _fx: dict[str, Any]) -> dict[str, Any]:
     res = repo_quarantine.run_quarantine_selftest()
-    assert res.get("ok") is True and res.get("mutants_killed") == "6/6", f"Quarantine selftest failed: {res}"
+    assert (
+        res.get("ok") is True
+        and res.get("mode") == "SELF_TEST_ONLY"
+        and res.get("scanned_user_repository") is False
+        and res.get("mutants_killed") == "6/6"
+    ), f"Quarantine selftest failed: {res}"
     own_scan = repo_quarantine.scan_untrusted_repo(_v2_dir)
     assert own_scan.get("safe_to_compile") is True, f"Self-scan failed quarantine: {own_scan}"
-    return {"quarantine_selftest": res, "self_repo_safe": True, "self_files_scanned": own_scan["files_scanned"]}
+
+    script = str(_v2_dir / "repo_quarantine.py")
+    base_cmd = [sys.executable, "-I", "-B", "-X", "utf8", script]
+
+    p_default = subprocess.run(base_cmd, capture_output=True, text=True, check=False)
+    assert p_default.returncode == 0, f"Default self-test CLI failed: {p_default.stderr}"
+    default_doc = json.loads(p_default.stdout)
+    assert default_doc.get("mode") == "SELF_TEST_ONLY" and default_doc.get("scanned_user_repository") is False
+
+    # Bare positional repository argument MUST fail closed (exit 2) and never silently run self-test
+    p_pos = subprocess.run([*base_cmd, str(_scratch)], capture_output=True, text=True, check=False)
+    assert p_pos.returncode == 2, f"Bare positional argument did not fail closed with exit 2: rc={p_pos.returncode}"
+
+    clean_dir = _scratch / "p32_clean_repo"
+    (clean_dir / "src").mkdir(parents=True, exist_ok=True)
+    (clean_dir / "src" / "Safe.sol").write_text("pragma solidity ^0.8.28;\ncontract Safe {}\n", encoding="utf-8")
+    p_clean = subprocess.run([*base_cmd, "--scan", str(clean_dir)], capture_output=True, text=True, check=False)
+    assert p_clean.returncode == 0 and json.loads(p_clean.stdout).get("safe_to_compile") is True
+
+    bad_dir = _scratch / "p32_bad_repo"
+    bad_dir.mkdir(parents=True, exist_ok=True)
+    (bad_dir / "foundry.toml").write_text("[profile.default]\nffi = true\n", encoding="utf-8")
+    p_bad = subprocess.run([*base_cmd, "--scan", str(bad_dir)], capture_output=True, text=True, check=False)
+    assert p_bad.returncode == 1 and json.loads(p_bad.stdout).get("safe_to_compile") is False
+
+    # Non-directory scan target MUST fail closed with exit 2 (not return 0 files scanned)
+    p_file = subprocess.run([*base_cmd, "--scan", str(clean_dir / "src" / "Safe.sol")], capture_output=True, text=True, check=False)
+    assert p_file.returncode == 2, f"File target did not fail closed with exit 2: rc={p_file.returncode}"
+
+    return {
+        "quarantine_selftest": res,
+        "self_repo_safe": True,
+        "self_files_scanned": own_scan["files_scanned"],
+        "cli_no_arg_selftest_rc": p_default.returncode,
+        "cli_bare_positional_refused_rc": p_pos.returncode,
+        "cli_scan_clean_rc": p_clean.returncode,
+        "cli_scan_infected_rc": p_bad.returncode,
+        "cli_scan_non_dir_refused_rc": p_file.returncode,
+    }
 
 CHECKS_SPEC: list[tuple[str, str, Callable[[Path, Path, dict[str, Any]], dict[str, Any]]]] = [
     ("G2-01", "RFC 8032 Ed25519 vectors, upstream SHA-256 pin, and low-order key rejection", check_g2_01_ed25519_and_upstream_pin),
@@ -2224,7 +2268,7 @@ CHECKS_SPEC: list[tuple[str, str, Callable[[Path, Path, dict[str, Any]], dict[st
     ("G2-29", "FINDING-06 regression: stage preview SVG witness, unconditional font pin, surrogate/nonchar ban, canonical bytes", check_g2_29_finding06_creative_preview_fonts_surrogates_witness),
     ("G2-30", "FINDING-07 regression: vault .tmp/subdir catch, full READONLY checks, 60s claim floor, and contested seats", check_g2_30_finding07_vault_tmp_readonly_and_claim_contention),
     ("G2-31", "FINDING-08 regression: verify_existing_seal catches tampered files, tree hash, count, and upstream pin", check_g2_31_finding08_seal_verifier_tamper_matrix),
-    ("G2-32", "Pre-execution repo quarantine: Trojan-Source/LLM-tag Unicode, build.rs, Foundry FFI, and git hooks (6/6 mutants killed)", check_g2_32_repo_quarantine),
+    ("G2-32", "Pre-execution repo quarantine: Trojan-Source/LLM-tag Unicode, build.rs, Foundry FFI, git hooks, and fail-closed --scan CLI", check_g2_32_repo_quarantine),
 ]
 
 
@@ -2332,7 +2376,7 @@ def main(argv: list[str] | None = None) -> int:
         results_doc: dict[str, Any] = {
             "schema": "solace.gate2.test_results.v2",
             "edition": EDITION_ID,
-            "verified_date_utc": "2026-11-25",
+            "verified_date_utc": "2026-12-08",
             "platform": plat_name,
             "python_version": py_ver,
             "summary": {
