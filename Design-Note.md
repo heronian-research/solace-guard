@@ -1,7 +1,7 @@
-# Solace Guard (`solace-guard`) — Architectural Design Note (`v2`)
+# Solace Guard (`solace-guard`): Architectural Design Note (`v2`)
 
 - **Date:** 2026-11-25 · **Track:** Hosted Gate 2 (`Make an authorized change`) · **Operational Authority:** `NONE` (staged offline build)
-- **Scope:** `./` · **Supersedes:** `v1` (resolving all 8 Independent Adversarial Audit findings `FINDING-01`..`FINDING-08`; `v1/` preserved untouched)
+- **Scope:** `./` · **Supersedes:** `v1` (resolving all 8 internal adversarial audit findings `FINDING-01`..`FINDING-08`; `v1/` preserved untouched)
 
 ## 1. Threat Model & `v2` Security Objectives
 

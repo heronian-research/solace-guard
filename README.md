@@ -11,7 +11,7 @@
 
 ## Why This Exists
 
-Small organizations—investigative newsrooms, civil-society nonprofits, public-interest cooperatives, and small open-source maintainers—rarely have dedicated security engineering staff, yet increasingly rely on rotating contractors, fellows, and AI coding/audit assistants across sensitive repositories.
+Small organizations (investigative newsrooms, civil-society nonprofits, public-interest cooperatives, and small open-source maintainers) rarely have dedicated security engineering staff, yet increasingly rely on rotating contractors, fellows, and AI coding/audit assistants across sensitive repositories.
 
 Mainstream AI wrappers break down for small teams in three predictable ways:
 
@@ -19,19 +19,19 @@ Mainstream AI wrappers break down for small teams in three predictable ways:
 2. **Ambient Permission & Contributor Churn (`solaced.py` + `ed25519_pure.py`):** Ordinary agent sessions inherit full user-level authority to overwrite canonical files, exfiltrate private assets when reading untrusted briefs, or keep acting after a contractor or model role has been rotated out.
 3. **Crash & API-Timeout Amnesia (`solaced.py` + `api_hold_regression.py`):** When a process crashes mid-commit or a paid model API times out after accepting a request, chat-bound tools either corrupt working trees or blindly retry and double-spend scarce nonprofit budgets.
 
-`solace-guard` solves all three in `5,632` lines of zero-dependency Python engine code (`8,098` tracked Python lines including the `2,466`-line `verify_gate2.py` verification harness).
+`solace-guard` solves all three in `5,632` lines of zero-dependency Python engine code (`8,114` tracked Python lines including the `2,482`-line `verify_gate2.py` verification harness).
 
 ---
 
 ## 30-Second Quickstart (100% Read-Only Offline Verification)
 
-Clone the repository and run the full cryptographic seal check + 32-suite adversarial & mutation-killing harness in an isolated temporary sandbox (mutating zero bytes in the repository):
+Clone the repository and run the full cryptographic seal check + 32-suite adversarial & mutation-killing harness as an ordinary non-root user in an isolated temporary sandbox (mutating zero bytes in the repository; on Linux/macOS, running as `root` `uid 0` is refused upfront with `POSIX_ROOT_UNSUPPORTED` because `CAP_DAC_OVERRIDE` bypasses `0444` read-only file bits tested in `G2-10` and `G2-15`):
 
 ```sh
 python -I -B -X utf8 verify_gate2.py
 ```
 
-Expected output (`< 3 seconds`, zero network access):
+Expected summary fields (subset of printed JSON; per-check records in `Test-Results.json` and `Return.md`; zero network access):
 
 ```json
 {
@@ -53,7 +53,7 @@ python -I -B -X utf8 repo_quarantine.py --scan /path/to/untrusted-repo
 # 2. After git clone / unzip, verify Ready.json hashes and restore OS READONLY bits on demo_project
 python -I -B -X utf8 verify_gate2.py --restore-demo-readonly
 
-# 3. Verify canonical integrity & unresolved API-Hold state on the included demo project
+# 3. Verify canonical integrity (exit 0) & unresolved API-Hold state (api-status exits 2 by design while HOLD_UNRESOLVED_PAID_API is active)
 python -I -B -X utf8 solaced.py --project-root demo_project integrity-check
 python -I -B -X utf8 solaced.py --project-root demo_project api-status
 

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1700" viewBox="0 0 1200 1700" data-solace-doc-id="solace-hearth-poster-01" data-solace-revision="1" data-solace-format="print-a3-portrait" data-solace-doc-sha256="8aca3ee93f2f0805a29f45d1599af068a2cba54ac1c780f0b3a1048cb731ad5b">
-  <desc>SolaceOS Layered Poster Preview | doc=solace-hearth-poster-01 | rev=1 | sha256=8aca3ee93f2f0805a29f45d1599af068a2cba54ac1c780f0b3a1048cb731ad5b</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1700" viewBox="0 0 1200 1700" data-solace-doc-id="solace-hearth-poster-01" data-solace-revision="1" data-solace-format="print-a3-portrait" data-solace-doc-sha256="bc4e148cf79e84ed375814c2c9ed41744278aff37409d3fcf4d48b50d1f62547">
+  <desc>SolaceOS Layered Poster Preview | doc=solace-hearth-poster-01 | rev=1 | sha256=bc4e148cf79e84ed375814c2c9ed41744278aff37409d3fcf4d48b50d1f62547</desc>
   <rect id="canvas-bg" x="0" y="0" width="1200" height="1700" fill="#0F172A"/>
   <g id="layer-background" data-role="background" data-z="0" opacity="1.00">
     <rect x="40" y="40" width="1120" height="1620" rx="0" fill="#16213E" stroke="#334155" stroke-width="2"/>

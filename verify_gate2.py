@@ -4,7 +4,7 @@ Runs 32 deterministic positive, refusal, out-of-band tamper, path-confinement,
 parser-hardening, prompt-injection, multi-writer lock, crash-recovery, Windows
 concurrent open-handle contention, paid-API continuity, and red-team regression
 checks (`G2-01` .. `G2-32`, including explicit regressions `G2-24` .. `G2-31` for
-all 8 Independent Adversarial Audit findings `FINDING-01` .. `FINDING-08` and `G2-32`
+all 8 internal adversarial audit findings `FINDING-01` .. `FINDING-08` and `G2-32`
 pre-execution repository quarantine + fail-closed `--scan` CLI checks).
 
 Default Invocation (100% Read-Only on `v2/`, per `FINDING-08`):
@@ -49,7 +49,7 @@ import solaced
 import worker_session
 
 
-EDITION_ID = "Solace-Guard-0.2.2"
+EDITION_ID = "Solace-Guard-0.2.3"
 UPSTREAM_ED25519_RELPATH = "ed25519_pure.py"
 UPSTREAM_ED25519_SHA256 = "78a86f3d1e273eca50448fedf5126e530bdf9d3298fab4c191fe0b4ea881f2fc"
 
@@ -82,10 +82,10 @@ def rmtree_force(path: Path) -> None:
     if solaced._is_reparse_or_symlink(path) or path.is_file():
         if not solaced._is_reparse_or_symlink(path):
             solaced.set_writable_owner(path)
-        if path.is_dir():
+        if os.name == "nt" and path.is_dir():
             os.rmdir(path)
         else:
-            path.unlink()
+            os.unlink(path)
         return
     for root_s, dirs, files in os.walk(path, topdown=False):
         rp = Path(root_s)
@@ -97,7 +97,10 @@ def rmtree_force(path: Path) -> None:
         for dn in dirs:
             dp = rp / dn
             if solaced._is_reparse_or_symlink(dp):
-                os.rmdir(dp)
+                if os.name == "nt":
+                    os.rmdir(dp)
+                else:
+                    os.unlink(dp)
             else:
                 dp.rmdir()
     path.rmdir()
@@ -140,7 +143,7 @@ def build_fixtures_writable(v2_dir: Path) -> dict[str, Any]:
     motif_sha = hashlib.sha256(motif_bytes).hexdigest()
 
     brief_clean = (
-        "# STUDIO Brief — Hearth Launch Poster\n"
+        "# STUDIO Brief: Hearth Launch Poster\n"
         "Revise the canonical A3 poster into two alternative formats (1080x1080 square and 1920x1080 wide),\n"
         "preserve pinned Solace Serif typography, and stage previews for Maintainer review.\n"
     ).encode("utf-8")
@@ -160,7 +163,7 @@ def build_fixtures_writable(v2_dir: Path) -> dict[str, Any]:
 
 
 def load_fixtures_readonly(v2_dir: Path) -> dict[str, Any]:
-    """Read-only fixture loader — mutates zero bytes in `v2/fixtures/` (FINDING-08)."""
+    """Read-only fixture loader: mutates zero bytes in `v2/fixtures/` (FINDING-08)."""
     fix = v2_dir / "fixtures"
     key_doc = solaced.strict_load_json_bytes((fix / "test_keypairs.json").read_bytes(), "test_keypairs.json")
     otf_bytes = (fix / "private_font.otf").read_bytes()
@@ -2001,7 +2004,7 @@ def render_return_md(
     ]
 
     lines = [
-        "# Solace Guard (`solace-guard`) — Verification Report",
+        "# Solace Guard (`solace-guard`): Verification Report",
         "",
         f"- **Edition:** `{EDITION_ID}` (`operational_authority: NONE`)",
         "- **License & Runtime:** `Apache-2.0` · `100%` Python Standard Library (`0` third-party packages, `0` network sockets)",
@@ -2099,7 +2102,7 @@ def build_ready_manifest(
         "schema": "solace.gate2.ready_manifest.v2",
         "edition": EDITION_ID,
         "operational_authority": "NONE",
-        "verified_date_utc": "2026-12-08",
+        "verified_date_utc": "2026-12-09",
         "platform_tested": f"{results_doc['platform']} | Python {results_doc['python_version']}",
         "upstream_pins": {
             "ed25519_pure.py": {
@@ -2323,6 +2326,19 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps(seal_report, indent=2, sort_keys=True))
             return 0
 
+        if hasattr(os, "geteuid") and os.geteuid() == 0:
+            print(
+                json.dumps(
+                    {
+                        "status": "POSIX_ROOT_UNSUPPORTED",
+                        "error": "Run verify_gate2.py as an ordinary non-root user: POSIX uid 0 (CAP_DAC_OVERRIDE) bypasses 0444 read-only mode bits tested by G2-10 and G2-15.",
+                    },
+                    indent=2,
+                    sort_keys=True,
+                )
+            )
+            return 2
+
         # Default read-only mode verifies existing Ready.json seal BEFORE running suite (FINDING-08)!
         pre_seal: dict[str, Any] | None = None
         if not args.rebuild_and_seal and not args.no_write_reports:
@@ -2376,7 +2392,7 @@ def main(argv: list[str] | None = None) -> int:
         results_doc: dict[str, Any] = {
             "schema": "solace.gate2.test_results.v2",
             "edition": EDITION_ID,
-            "verified_date_utc": "2026-12-08",
+            "verified_date_utc": "2026-12-09",
             "platform": plat_name,
             "python_version": py_ver,
             "summary": {

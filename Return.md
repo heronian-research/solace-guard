@@ -1,11 +1,11 @@
-# Solace Guard (`solace-guard`) — Verification Report
+# Solace Guard (`solace-guard`): Verification Report
 
-- **Edition:** `Solace-Guard-0.2.2` (`operational_authority: NONE`)
+- **Edition:** `Solace-Guard-0.2.3` (`operational_authority: NONE`)
 - **License & Runtime:** `Apache-2.0` · `100%` Python Standard Library (`0` third-party packages, `0` network sockets)
 - **Platform Exercised:** `Windows-11-10.0.26300-SP0` · Python `3.15.2`
 - **Verification Outcome:** **`32/32 PASS`** (`0` failed, `0` skipped)
 - **Upstream `ed25519_pure.py` Pin:** `78a86f3d1e273eca50448fedf5126e530bdf9d3298fab4c191fe0b4ea881f2fc` (`byte_identical = true`)
-- **Portable Package Audit:** max folder depth below `outputs/` = `2` (`<= 5`), max path length = `158` (`< 240`), `.pyc`/`__pycache__` = `0`, network imports = `0`
+- **Portable Package Audit:** max folder depth below `outputs/` = `2` (`<= 5`), max path length = `184` (`< 240`), `.pyc`/`__pycache__` = `0`, network imports = `0`
 
 ## 1. Executed Gate 2 Controls (`G2-01` .. `G2-32`)
 

@@ -1,10 +1,10 @@
 {
   "schema": "solace.creative.layered_poster.v1",
   "doc_id": "solace-hearth-poster-01",
-  "title": "SolaceOS Hearth — Return to Work Without Reconstructing History",
+  "title": "SolaceOS Hearth: Return to Work Without Reconstructing History",
   "format_profile": "banner-wide-1920x1080",
   "revision": 2,
-  "parent_doc_sha256": "8aca3ee93f2f0805a29f45d1599af068a2cba54ac1c780f0b3a1048cb731ad5b",
+  "parent_doc_sha256": "bc4e148cf79e84ed375814c2c9ed41744278aff37409d3fcf4d48b50d1f62547",
   "author_actor": "worker-studio-01",
   "edit_intent": "Stage Draft B in 1920x1080 wide banner format with callout layer.",
   "tool_version": "poster_tool.v2",

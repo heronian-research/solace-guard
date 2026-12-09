@@ -10,14 +10,14 @@
     "vault/poster.solace-doc.json": {
       "committed_seq": 5,
       "operation_id": "op-seed-0005",
-      "sha256": "8aca3ee93f2f0805a29f45d1599af068a2cba54ac1c780f0b3a1048cb731ad5b",
-      "size": 4457
+      "sha256": "bc4e148cf79e84ed375814c2c9ed41744278aff37409d3fcf4d48b50d1f62547",
+      "size": 4454
     },
     "vault/poster_brief.md": {
       "committed_seq": 2,
       "operation_id": "op-seed-0002",
-      "sha256": "a7e037e67a71e08846e6cec4ad1c483306492e27c1f53146d489b89ffeb60941",
-      "size": 222
+      "sha256": "96d1f2aba62f82b923023306474a33668324f33cf1989c062790aceddfd0ec3d",
+      "size": 219
     },
     "vault/private_font.otf": {
       "committed_seq": 3,
@@ -33,7 +33,7 @@
     }
   },
   "last_commit_unix": 1795500000,
-  "last_entry_sha256": "64dc51b30e8eff5fc5b1e3edcd2d43b949571346310914f7703945f2182a2c9f",
+  "last_entry_sha256": "702f38cb62a7e225bb86cd92d5d82237089fe251c1307ed59d64430c15dcb26d",
   "ledger_seq": 5,
   "min_api_ledger_sequence": 1,
   "min_claims_sequence": 1,
@@ -42,5 +42,5 @@
   "project_id": "solace-hearth-demo",
   "project_status": "READY",
   "schema": "solace.gate2.head_state.v1",
-  "signature": "42d6885e6220dfbafca5f12904053e16bd52fbb23531c021ff5c8a9b1e758f4efce91db839815fa4f5b9d7ecb60f9c42d279513afa2ccdf21276b0d1ba103a06"
+  "signature": "952b38c6a7327fe9a391dbf2b22d7de64dec85827e9af846487385a93d9a82c6c0814d9c958268118034498daaf5928e54ef9a8f650275aa82261d11473b360c"
 }

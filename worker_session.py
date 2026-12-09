@@ -1,7 +1,7 @@
 """Bounded Worker Session Runner & Prompt-Injection Isolation Proof (`worker_session.py`, `v2`).
 
 Operates exclusively with a worker identity (`worker_id`) and an assigned `grant_id`
-through `solaced.py` — holds zero Owner or Service signing keys.
+through `solaced.py`; holds zero Owner or Service signing keys.
 
 Demonstrates:
   1. `studio-stage`: STUDIO reads controlling brief + canonical layered poster and stages

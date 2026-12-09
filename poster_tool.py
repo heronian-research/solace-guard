@@ -899,7 +899,7 @@ def create_baseline_poster(font_sha256: str, motif_sha256: str) -> dict[str, Any
     doc = {
         "schema": SCHEMA_ID,
         "doc_id": "solace-hearth-poster-01",
-        "title": "SolaceOS Hearth — Return to Work Without Reconstructing History",
+        "title": "SolaceOS Hearth: Return to Work Without Reconstructing History",
         "format_profile": "print-a3-portrait",
         "revision": 1,
         "parent_doc_sha256": None,

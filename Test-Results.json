@@ -1,7 +1,7 @@
 {
   "schema": "solace.gate2.test_results.v2",
-  "edition": "Solace-Guard-0.2.2",
-  "verified_date_utc": "2026-12-08",
+  "edition": "Solace-Guard-0.2.3",
+  "verified_date_utc": "2026-12-09",
   "platform": "Windows-11-10.0.26300-SP0",
   "python_version": "3.15.2",
   "summary": {
@@ -31,7 +31,7 @@
       "status": "PASS",
       "title": "Layered creative poster round-trip (STUDIO stage -> Maintainer edit/commit -> Epoch 2 diff)",
       "evidence": {
-        "committed_sha256": "35f6abc3c376136e115b8bbcdf2c1ff46d3ef155f7ed1009ceeb4f067a7d1f91",
+        "committed_sha256": "de034ab6d8a046a094b5d9d4152fa8283c6516f331240489b3a0f3684b5560b0",
         "committed_revision": 3,
         "typography_preserved": true,
         "hand_modified_layers": [
@@ -46,7 +46,7 @@
       "status": "PASS",
       "title": "Deterministic SVG preview byte identity and XML/XSS attribute injection refusal",
       "evidence": {
-        "deterministic_svg_sha256": "5a2f04adbef24abdd387fc9a20df415f6c8e59c1becd97272e2a36b012047d7b",
+        "deterministic_svg_sha256": "185f62940fd5529cd826a0af9edf08cbe39b535b6e16b9044beb3e94bad8e43a",
         "script_tag_escaped": true,
         "color_attr_injection_refused": "INVALID_COLOR"
       }
@@ -121,7 +121,7 @@
       "status": "PASS",
       "title": "Optimistic concurrency lock-internal re-hash (STALE_INPUT_EDITION_REFUSED)",
       "evidence": {
-        "winner_sha256": "f2fe063a1d36309354984681362fa4c02c9fadf9ff5f3fd1d75823646db6027c",
+        "winner_sha256": "b2eecff1052b09b358b95d52fd232fa995d1d128e5d6bca9864eca92304c4f26",
         "stale_edit_refusal": "STALE_INPUT_EDITION_REFUSED"
       }
     },
