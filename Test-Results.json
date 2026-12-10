@@ -1,7 +1,7 @@
 {
   "schema": "solace.gate2.test_results.v2",
-  "edition": "Solace-Guard-0.2.3",
-  "verified_date_utc": "2026-12-09",
+  "edition": "Solace-Guard-0.2.4",
+  "verified_date_utc": "2026-12-10",
   "platform": "Windows-11-10.0.26300-SP0",
   "python_version": "3.15.2",
   "summary": {
@@ -466,7 +466,7 @@
           "mutants_killed": "6/6"
         },
         "self_repo_safe": true,
-        "self_files_scanned": 42,
+        "self_files_scanned": 43,
         "cli_no_arg_selftest_rc": 0,
         "cli_bare_positional_refused_rc": 2,
         "cli_scan_clean_rc": 0,

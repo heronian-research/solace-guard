@@ -62,6 +62,11 @@ python -I -B -X utf8 api_hold_regression.py
 python -I -B -X utf8 worker_session.py --project-root demo_project --worker-id worker-studio-01 --grant-id grant-studio-stage-01 --now 1795615200 prompt-injection-test
 ```
 
+## Security Notes
+
+- **Ed25519 is our own code.** `ed25519_pure.py` is a pure-Python RFC 8032 implementation, so the package needs nothing beyond the Python standard library. Check `G2-01` runs it against the RFC 8032 test vectors and confirms that it rejects low-order public keys. Python's big-integer arithmetic is not constant-time, so do not use this module to sign with long-lived keys on a machine that also runs code you do not trust; use a vetted constant-time library for such keys.
+- **The demo keys are throwaway test keys.** `demo_project/.solaced/service_key.json` and `fixtures/test_keypairs.json` hold private seeds generated only for the demo and the tests. Never trust these keys for anything else.
+
 ---
 
 ## Architecture Overview

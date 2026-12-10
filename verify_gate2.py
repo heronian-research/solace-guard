@@ -49,7 +49,7 @@ import solaced
 import worker_session
 
 
-EDITION_ID = "Solace-Guard-0.2.3"
+EDITION_ID = "Solace-Guard-0.2.4"
 UPSTREAM_ED25519_RELPATH = "ed25519_pure.py"
 UPSTREAM_ED25519_SHA256 = "78a86f3d1e273eca50448fedf5126e530bdf9d3298fab4c191fe0b4ea881f2fc"
 
@@ -2102,7 +2102,7 @@ def build_ready_manifest(
         "schema": "solace.gate2.ready_manifest.v2",
         "edition": EDITION_ID,
         "operational_authority": "NONE",
-        "verified_date_utc": "2026-12-09",
+        "verified_date_utc": "2026-12-10",
         "platform_tested": f"{results_doc['platform']} | Python {results_doc['python_version']}",
         "upstream_pins": {
             "ed25519_pure.py": {
@@ -2392,7 +2392,7 @@ def main(argv: list[str] | None = None) -> int:
         results_doc: dict[str, Any] = {
             "schema": "solace.gate2.test_results.v2",
             "edition": EDITION_ID,
-            "verified_date_utc": "2026-12-09",
+            "verified_date_utc": "2026-12-10",
             "platform": plat_name,
             "python_version": py_ver,
             "summary": {
