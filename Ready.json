@@ -1,6 +1,6 @@
 {
   "schema": "solace.gate2.ready_manifest.v2",
-  "edition": "Solace-Guard-0.2.4",
+  "edition": "Solace-Guard-0.2.5",
   "operational_authority": "NONE",
   "verified_date_utc": "2026-12-10",
   "platform_tested": "Windows-11-10.0.26300-SP0 | Python 3.15.2",
@@ -250,13 +250,18 @@
       "statement": "Pre-execution repo quarantine: Trojan-Source/LLM-tag Unicode, build.rs, Foundry FFI, git hooks, and fail-closed --scan CLI"
     }
   ],
-  "file_count_excluding_ready_json": 42,
-  "manifest_tree_sha256": "74941e8611c40aae48aec929fe707d688cc38e149964c334fa7166f59ec98719",
+  "file_count_excluding_ready_json": 43,
+  "manifest_tree_sha256": "8129e2878c3784f87ed8d81b70b5afa284052b7bd6e30becd8c61924731ccb3c",
   "files": [
     {
+      "relpath": ".gitattributes",
+      "size_bytes": 8,
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
+    },
+    {
       "relpath": ".github/workflows/verify.yml",
-      "size_bytes": 1665,
-      "sha256": "347e32d8a51fb9d0d4d978a8be4b0d9daf74dd4185ef366c0a1fbc06ee05f1c6"
+      "size_bytes": 1555,
+      "sha256": "364d5f4eb33fca520ec803cb4a5f31c691778576f6e2158fc1260e35c99a375e"
     },
     {
       "relpath": ".gitignore",
@@ -275,18 +280,18 @@
     },
     {
       "relpath": "README.md",
-      "size_bytes": 7779,
-      "sha256": "134361b10a4419ece315b3155c85fa3ec33ee67241a941ebaa4f071c1b21fbd5"
+      "size_bytes": 7974,
+      "sha256": "8281c929fa52cfb47e2e0bffd66c820a16c3471f19238a8c2ed497c18c63273f"
     },
     {
       "relpath": "Return.md",
       "size_bytes": 8057,
-      "sha256": "321629301a200396c0874b54c2c3d487ebf0357d797b4e24c493e2f69a96d6d6"
+      "sha256": "4010a96bc1d8d3f7de2eb247254824c2233e4d078a77dee6e51b31054e501ab5"
     },
     {
       "relpath": "Test-Results.json",
       "size_bytes": 17764,
-      "sha256": "c62908944c0e4240b0a2eecf978e5cfaaa9d4ce45ab5e74b511a17e070455d59"
+      "sha256": "87bf0302f5f6a7f0343dcad46904770765630dc780f44ec677c712981b110652"
     },
     {
       "relpath": "api_hold_regression.py",
@@ -441,7 +446,7 @@
     {
       "relpath": "pyproject.toml",
       "size_bytes": 525,
-      "sha256": "db9227f6780a62dd9e00e781b1c497899845f17c0f129785b46feba2aa5addb3"
+      "sha256": "18e655d9ac2bee009034a8d33a7539e64f4fbab43deca22e383386ba7f05708e"
     },
     {
       "relpath": "repo_quarantine.py",
@@ -456,7 +461,7 @@
     {
       "relpath": "verify_gate2.py",
       "size_bytes": 111938,
-      "sha256": "1ec9514d888d690537ca979982c0b35ca0bdd274ee6fad3651059eda5c3db773"
+      "sha256": "6b4df69f351386b046b222e00ce390238d6a01574c92ebf53bc9b896435bb150"
     },
     {
       "relpath": "worker_session.py",

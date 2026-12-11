@@ -49,7 +49,7 @@ import solaced
 import worker_session
 
 
-EDITION_ID = "Solace-Guard-0.2.4"
+EDITION_ID = "Solace-Guard-0.2.5"
 UPSTREAM_ED25519_RELPATH = "ed25519_pure.py"
 UPSTREAM_ED25519_SHA256 = "78a86f3d1e273eca50448fedf5126e530bdf9d3298fab4c191fe0b4ea881f2fc"
 

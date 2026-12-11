@@ -1,6 +1,6 @@
 # Solace Guard (`solace-guard`): Verification Report
 
-- **Edition:** `Solace-Guard-0.2.4` (`operational_authority: NONE`)
+- **Edition:** `Solace-Guard-0.2.5` (`operational_authority: NONE`)
 - **License & Runtime:** `Apache-2.0` · `100%` Python Standard Library (`0` third-party packages, `0` network sockets)
 - **Platform Exercised:** `Windows-11-10.0.26300-SP0` · Python `3.15.2`
 - **Verification Outcome:** **`32/32 PASS`** (`0` failed, `0` skipped)

@@ -1,5 +1,7 @@
 # Solace Guard (`solace-guard`)
 
+[![verify](https://github.com/heronian-research/solace-guard/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/heronian-research/solace-guard/actions/workflows/verify.yml)
+
 **Zero-dependency capability governance, crash-reconciling audit continuity, and pre-execution repository quarantine for small organizations running AI coding and security-review assistants.**
 
 - **License:** `Apache-2.0`
