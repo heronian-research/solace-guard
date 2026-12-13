@@ -39,6 +39,8 @@ jobs:
         run: python -I -B -X utf8 verify_gate2.py --restore-demo-readonly
       - name: Run the full suite (G2-01 to G2-32)
         run: python -I -B -X utf8 verify_gate2.py
+      - name: Verify the seal under python -O
+        run: python -O -I -B -X utf8 verify_gate2.py --verify-seal
       - name: Run the scanner self-test
         run: python -I -B -X utf8 repo_quarantine.py
       - name: Run the paid-API hold regression

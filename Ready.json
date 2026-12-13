@@ -1,8 +1,8 @@
 {
   "schema": "solace.gate2.ready_manifest.v2",
-  "edition": "Solace-Guard-0.2.5",
+  "edition": "Solace-Guard-0.2.6",
   "operational_authority": "NONE",
-  "verified_date_utc": "2026-12-10",
+  "verified_date_utc": "2026-12-13",
   "platform_tested": "Windows-11-10.0.26300-SP0 | Python 3.15.2",
   "upstream_pins": {
     "ed25519_pure.py": {
@@ -21,7 +21,7 @@
   },
   "portability_guardrails": {
     "max_folder_depth_below_outputs": 2,
-    "max_full_path_chars": 188,
+    "max_full_path_chars": 149,
     "bytecode_files_present": 0
   },
   "claims": [
@@ -250,8 +250,8 @@
       "statement": "Pre-execution repo quarantine: Trojan-Source/LLM-tag Unicode, build.rs, Foundry FFI, git hooks, and fail-closed --scan CLI"
     }
   ],
-  "file_count_excluding_ready_json": 43,
-  "manifest_tree_sha256": "8129e2878c3784f87ed8d81b70b5afa284052b7bd6e30becd8c61924731ccb3c",
+  "file_count_excluding_ready_json": 44,
+  "manifest_tree_sha256": "65f31cb4e90d9dbd9fe86d5691f84fe184d77b6d4320b553a78d03f05aa862b5",
   "files": [
     {
       "relpath": ".gitattributes",
@@ -260,8 +260,8 @@
     },
     {
       "relpath": ".github/workflows/verify.yml",
-      "size_bytes": 1555,
-      "sha256": "364d5f4eb33fca520ec803cb4a5f31c691778576f6e2158fc1260e35c99a375e"
+      "size_bytes": 1668,
+      "sha256": "eee282a76c5398b0e51d45ecf93567b0fe08ebecae07bf8a77c9f8b4c59ef708"
     },
     {
       "relpath": ".gitignore",
@@ -270,33 +270,38 @@
     },
     {
       "relpath": "Design-Note.md",
-      "size_bytes": 8472,
-      "sha256": "566795c78d43d7e8f44f8cbe4a8efd90a4502914f461cfe0ac157d3835f16493"
+      "size_bytes": 8478,
+      "sha256": "787a84fcc32571071be5b60b20b4b7d3dec76cc692b41bac6e211e7135bfc3cd"
     },
     {
       "relpath": "LICENSE",
-      "size_bytes": 7165,
-      "sha256": "7dad6fed23c2fec5c803221817e186f8182ad451e8a3767eb94e8c9ab8055fe6"
+      "size_bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "relpath": "NOTICE",
+      "size_bytes": 368,
+      "sha256": "147d3cdd035a5a4139065b88c0787252367bce3daa951af09c8311efaedad2a1"
     },
     {
       "relpath": "README.md",
-      "size_bytes": 7974,
-      "sha256": "8281c929fa52cfb47e2e0bffd66c820a16c3471f19238a8c2ed497c18c63273f"
+      "size_bytes": 7984,
+      "sha256": "956f818daba0f517ccb1e21a5d49a0d512205fa719f1573d4215f5da9a475e57"
     },
     {
       "relpath": "Return.md",
       "size_bytes": 8057,
-      "sha256": "4010a96bc1d8d3f7de2eb247254824c2233e4d078a77dee6e51b31054e501ab5"
+      "sha256": "42d420664a380ed482a24a7a68092db2a2218bb3d0c3157137e79a9a2dc82394"
     },
     {
       "relpath": "Test-Results.json",
-      "size_bytes": 17764,
-      "sha256": "87bf0302f5f6a7f0343dcad46904770765630dc780f44ec677c712981b110652"
+      "size_bytes": 18288,
+      "sha256": "be0622d879ce169936471856f9a4274e33c0c16117c33a7b2b2fd9923c644bc4"
     },
     {
       "relpath": "api_hold_regression.py",
-      "size_bytes": 11365,
-      "sha256": "7f336c90cb703023f41b24976f0900932f66fd515feaa2d3576d19b0308c8863"
+      "size_bytes": 11385,
+      "sha256": "9132fdabfe06079508f73eaeefb01b1a0789ec8485437b320649510a201d327b"
     },
     {
       "relpath": "demo_project/.solaced/Claims-Registry.json",
@@ -445,8 +450,8 @@
     },
     {
       "relpath": "pyproject.toml",
-      "size_bytes": 525,
-      "sha256": "18e655d9ac2bee009034a8d33a7539e64f4fbab43deca22e383386ba7f05708e"
+      "size_bytes": 651,
+      "sha256": "0e8b5887c06845082b96cb5ef40c320d0971570acd546e3ca2a1c861ec29e9be"
     },
     {
       "relpath": "repo_quarantine.py",
@@ -460,13 +465,13 @@
     },
     {
       "relpath": "verify_gate2.py",
-      "size_bytes": 111938,
-      "sha256": "6b4df69f351386b046b222e00ce390238d6a01574c92ebf53bc9b896435bb150"
+      "size_bytes": 131506,
+      "sha256": "e02eaa88e538df69bb55428e76d17b3b29d4a6e2767b5542278e50cacd7ce2a1"
     },
     {
       "relpath": "worker_session.py",
-      "size_bytes": 13383,
-      "sha256": "d70f05afa278e68e8e257e9c1c6ba5672d41f6871a8328151e74c8b97c03ebfe"
+      "size_bytes": 13391,
+      "sha256": "3b8a847654913b2ea0c556cd0580a4453c3346f7cac0d9095e8c8f4749c34572"
     }
   ]
 }

@@ -49,9 +49,43 @@ import solaced
 import worker_session
 
 
-EDITION_ID = "Solace-Guard-0.2.5"
+EDITION_ID = "Solace-Guard-0.2.6"
 UPSTREAM_ED25519_RELPATH = "ed25519_pure.py"
 UPSTREAM_ED25519_SHA256 = "78a86f3d1e273eca50448fedf5126e530bdf9d3298fab4c191fe0b4ea881f2fc"
+
+CANONICAL_APACHE2_LICENSE_BYTES = 11_358
+CANONICAL_APACHE2_LICENSE_SHA256 = "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+
+
+def verify_canonical_license_and_notice(v2_dir: Path) -> dict[str, Any]:
+    """Pin canonical ASF Apache-2.0 LICENSE (11,358 B, LF, real file) and root NOTICE (brand kit sec. 6)."""
+    lic_path = v2_dir / "LICENSE"
+    if lic_path.is_symlink() or not lic_path.is_file():
+        raise AssertionError("LICENSE missing or symlink in package root.")
+    lic_raw = lic_path.read_bytes()
+    if b"\r" in lic_raw:
+        raise AssertionError("LICENSE must use LF line endings.")
+    lic_sha = hashlib.sha256(lic_raw).hexdigest()
+    if len(lic_raw) != CANONICAL_APACHE2_LICENSE_BYTES or lic_sha != CANONICAL_APACHE2_LICENSE_SHA256:
+        raise AssertionError(
+            f"LICENSE SHA-256 mismatch: expected canonical 11,358-byte ASF Apache-2.0 "
+            f"({CANONICAL_APACHE2_LICENSE_SHA256}), got {len(lic_raw)} B ({lic_sha})"
+        )
+    notice_path = v2_dir / "NOTICE"
+    if notice_path.is_symlink() or not notice_path.is_file():
+        raise AssertionError("NOTICE missing or symlink in package root.")
+    notice_raw = notice_path.read_bytes()
+    if b"\r" in notice_raw or not notice_raw.strip():
+        raise AssertionError("NOTICE must be a non-empty LF UTF-8 file.")
+    notice_txt = notice_raw.decode("utf-8")
+    if "Copyright 2026 Heronian Research" not in notice_txt or "Apache License, Version 2.0" not in notice_txt:
+        raise AssertionError("NOTICE missing required copyright or Apache-2.0 attribution.")
+    return {
+        "license_bytes": len(lic_raw),
+        "license_sha256": lic_sha,
+        "notice_bytes": len(notice_raw),
+        "notice_sha256": hashlib.sha256(notice_raw).hexdigest(),
+    }
 
 TEST_TS = 1795615200  # 2026-11-25T14:00:00Z
 DEMO_NOT_BEFORE = 1795500000  # 2026-11-24T06:00:00Z
@@ -173,8 +207,10 @@ def load_fixtures_readonly(v2_dir: Path) -> dict[str, Any]:
     poster_bytes = (fix / "poster_v1.solace-doc.json").read_bytes()
     svg_bytes = (fix / "poster_v1_preview.svg").read_bytes()
     poster_doc = poster_tool.open_doc(poster_bytes)
-    assert poster_bytes == poster_tool.canonical_doc_bytes(poster_doc)
-    assert svg_bytes == poster_tool.render_svg_bytes(poster_doc)
+    if not (poster_bytes == poster_tool.canonical_doc_bytes(poster_doc)):
+        raise AssertionError('Check failed at verify_gate2.py:210: poster_bytes == poster_tool.canonical_doc_bytes(poster_doc)')
+    if not (svg_bytes == poster_tool.render_svg_bytes(poster_doc)):
+        raise AssertionError('Check failed at verify_gate2.py:211: svg_bytes == poster_tool.render_svg_bytes(poster_doc)')
 
     return {
         "keys": key_doc["keys"],
@@ -309,8 +345,10 @@ def build_demo_project(v2_dir: Path, fx: dict[str, Any]) -> dict[str, Any]:
 def check_g2_01_ed25519_and_upstream_pin(v2_dir: Path, _scratch: Path, _fx: dict[str, Any]) -> dict[str, Any]:
     ed_path = v2_dir / "ed25519_pure.py"
     actual_sha = hashlib.sha256(ed_path.read_bytes()).hexdigest()
-    assert actual_sha == UPSTREAM_ED25519_SHA256, f"ed25519_pure.py sha mismatch: {actual_sha}"
-    assert ed25519_pure.self_test_rfc8032() is True
+    if not (actual_sha == UPSTREAM_ED25519_SHA256):
+        raise AssertionError(f"ed25519_pure.py sha mismatch: {actual_sha}")
+    if not (ed25519_pure.self_test_rfc8032() is True):
+        raise AssertionError('Check failed at verify_gate2.py:347: ed25519_pure.self_test_rfc8032() is True')
 
     identity_pub_hex = "01" + ("00" * 31)
     rejected_low_order = False
@@ -318,7 +356,8 @@ def check_g2_01_ed25519_and_upstream_pin(v2_dir: Path, _scratch: Path, _fx: dict
         solaced.validate_public_key_hex(identity_pub_hex, "low_order_test")
     except solaced.SolacedRefusal as exc:
         rejected_low_order = exc.code == "SMALL_ORDER_PUBLIC_KEY_REJECTED"
-    assert rejected_low_order
+    if not (rejected_low_order):
+        raise AssertionError('Check failed at verify_gate2.py:355: rejected_low_order')
     return {
         "ed25519_sha256": actual_sha,
         "rfc8032_vectors_ok": True,
@@ -369,7 +408,8 @@ def check_g2_02_creative_suite_roundtrip(_v2: Path, scratch: Path, fx: dict[str,
         operation_id="op-maintainer-accept-draft-a",
         now_ts=TEST_TS + 5,
     )
-    assert commit_res["code"] == "SETTLED_RECEIPT"
+    if not (commit_res["code"] == "SETTLED_RECEIPT"):
+        raise AssertionError('Check failed at verify_gate2.py:406: commit_res["code"] == "SETTLED_RECEIPT"')
 
     solaced.succeed_steward(
         proj,
@@ -396,10 +436,14 @@ def check_g2_02_creative_suite_roundtrip(_v2: Path, scratch: Path, fx: dict[str,
     diff_vs_rev1 = poster_tool.reopen_and_explain_diff(fx["poster_v1_bytes"], reopened["content_bytes"])
     diff_vs_draft_a = poster_tool.reopen_and_explain_diff(draft_a_raw, reopened["content_bytes"])
 
-    assert diff_vs_rev1["typography_pinned_fonts_preserved"] is True
-    assert diff_vs_rev1["old_revision"] == 1 and diff_vs_rev1["new_revision"] == 3
-    assert diff_vs_draft_a["direct_parent_link"] is True
-    assert [m["layer_id"] for m in diff_vs_draft_a["modified_layers"]] == ["badge"]
+    if not (diff_vs_rev1["typography_pinned_fonts_preserved"] is True):
+        raise AssertionError('Check failed at verify_gate2.py:433: diff_vs_rev1["typography_pinned_fonts_preserved"] is True')
+    if not (diff_vs_rev1["old_revision"] == 1 and diff_vs_rev1["new_revision"] == 3):
+        raise AssertionError('Check failed at verify_gate2.py:434: diff_vs_rev1["old_revision"] == 1 and diff_vs_rev1["new_revision"] == 3')
+    if not (diff_vs_draft_a["direct_parent_link"] is True):
+        raise AssertionError('Check failed at verify_gate2.py:435: diff_vs_draft_a["direct_parent_link"] is True')
+    if not ([m["layer_id"] for m in diff_vs_draft_a["modified_layers"]] == ["badge"]):
+        raise AssertionError('Check failed at verify_gate2.py:436: [m["layer_id"] for m in diff_vs_draft_a["modified_layers"]] == ["badge"]')
 
     return {
         "committed_sha256": commit_res["new_sha256"],
@@ -419,12 +463,16 @@ def check_g2_03_svg_determinism_and_xss_escape(_v2: Path, _scratch: Path, fx: di
     )
     svg1 = poster_tool.render_svg_bytes(doc)
     svg2 = poster_tool.render_svg_bytes(doc)
-    assert svg1 == svg2
+    if not (svg1 == svg2):
+        raise AssertionError('Check failed at verify_gate2.py:456: svg1 == svg2')
     svg_text = svg1.decode("utf-8")
     ET.fromstring(svg_text)
-    assert "<script>" not in svg_text
-    assert "&lt;script&gt;alert(&quot;xss&quot;)&lt;/script&gt;" in svg_text
-    assert f'data-solace-doc-sha256="{poster_tool.doc_sha256(doc)}"' in svg_text
+    if not ("<script>" not in svg_text):
+        raise AssertionError('Check failed at verify_gate2.py:459: "<script>" not in svg_text')
+    if not ("&lt;script&gt;alert(&quot;xss&quot;)&lt;/script&gt;" in svg_text):
+        raise AssertionError('Check failed at verify_gate2.py:460: "&lt;script&gt;alert(&quot;xss&quot;)&lt;/script&gt;" in svg_text')
+    if not (f'data-solace-doc-sha256="{poster_tool.doc_sha256(doc)}"' in svg_text):
+        raise AssertionError('Check failed at verify_gate2.py:461: f\'data-solace-doc-sha256="{poster_tool.doc_sha256(doc)}"\' in svg_text')
 
     bad_color_code = "NONE"
     try:
@@ -437,7 +485,8 @@ def check_g2_03_svg_determinism_and_xss_escape(_v2: Path, _scratch: Path, fx: di
         )
     except poster_tool.PosterValidationError as exc:
         bad_color_code = exc.code
-    assert bad_color_code == "INVALID_COLOR"
+    if not (bad_color_code == "INVALID_COLOR"):
+        raise AssertionError('Check failed at verify_gate2.py:474: bad_color_code == "INVALID_COLOR"')
 
     return {
         "deterministic_svg_sha256": hashlib.sha256(svg1).hexdigest(),
@@ -497,9 +546,12 @@ def check_g2_04_operation_scope_separation(_v2: Path, scratch: Path, fx: dict[st
     except solaced.SolacedRefusal as exc:
         codes["publish_grant_export_font"] = exc.code
 
-    assert all(v == "OPERATION_NOT_GRANTED" for v in codes.values()), f"Unexpected codes: {codes}"
-    assert pub_res["code"] == "PUBLICATION_SETTLED"
-    assert (proj / pub_res["receipt_path"]).is_file()
+    if not (all(v == "OPERATION_NOT_GRANTED" for v in codes.values())):
+        raise AssertionError(f"Unexpected codes: {codes}")
+    if not (pub_res["code"] == "PUBLICATION_SETTLED"):
+        raise AssertionError('Check failed at verify_gate2.py:535: pub_res["code"] == "PUBLICATION_SETTLED"')
+    if not ((proj / pub_res["receipt_path"]).is_file()):
+        raise AssertionError('Check failed at verify_gate2.py:536: (proj / pub_res["receipt_path"]).is_file()')
     return {"refusal_codes": codes, "publication_receipt": pub_res["receipt_path"]}
 
 
@@ -524,7 +576,8 @@ def check_g2_05_revocation_and_rollback_defense(_v2: Path, scratch: Path, fx: di
         )
     except solaced.SolacedRefusal as exc:
         revoked_code = exc.code
-    assert revoked_code == "GRANT_REVOKED"
+    if not (revoked_code == "GRANT_REVOKED"):
+        raise AssertionError('Check failed at verify_gate2.py:561: revoked_code == "GRANT_REVOKED"')
 
     solaced.set_writable_owner(rev_path)
     rev_path.write_bytes(old_rev_bytes)
@@ -535,7 +588,8 @@ def check_g2_05_revocation_and_rollback_defense(_v2: Path, scratch: Path, fx: di
         solaced.integrity_check(proj, now_ts=TEST_TS + 7)
     except solaced.SolacedRefusal as exc:
         rollback_code = exc.code
-    assert rollback_code == "HOLD_TAMPER_DETECTED"
+    if not (rollback_code == "HOLD_TAMPER_DETECTED"):
+        raise AssertionError('Check failed at verify_gate2.py:572: rollback_code == "HOLD_TAMPER_DETECTED"')
     return {"revoked_commit_code": revoked_code, "revocation_rollback_code": rollback_code}
 
 
@@ -586,13 +640,16 @@ def check_g2_06_ttl_floors_ceilings_and_expiry(_v2: Path, scratch: Path, fx: dic
     except solaced.SolacedRefusal as exc:
         codes["over_14d_claim"] = exc.code
 
-    assert codes == {
+    if not (
+        codes == {
         "over_90d_grant": "GRANT_TTL_CEILING_EXCEEDED",
         "short_without_flag": "GRANT_TTL_BELOW_FLOOR",
         "not_yet_valid": "GRANT_NOT_YET_VALID",
         "expired_at_boundary": "GRANT_EXPIRED",
         "over_14d_claim": "CLAIM_TTL_CEILING_EXCEEDED",
-    }, f"Unexpected TTL codes: {codes}"
+        }
+    ):
+        raise AssertionError(f"Unexpected TTL codes: {codes}")
     return codes
 
 
@@ -608,7 +665,8 @@ def check_g2_07_steward_succession_retired_worker(_v2: Path, scratch: Path, fx: 
     succ = solaced.succeed_steward(
         proj, owner_seed, "worker-steward-e2", "claim-steward-e2", "STEWARD", 86400, now_ts=TEST_TS + 5
     )
-    assert succ["steward_epoch"] == 2
+    if not (succ["steward_epoch"] == 2):
+        raise AssertionError('Check failed at verify_gate2.py:645: succ["steward_epoch"] == 2')
 
     refusal_code = "NONE"
     try:
@@ -618,7 +676,8 @@ def check_g2_07_steward_succession_retired_worker(_v2: Path, scratch: Path, fx: 
         )
     except solaced.SolacedRefusal as exc:
         refusal_code = exc.code
-    assert refusal_code == "RETIRED_WORKER_REFUSED"
+    if not (refusal_code == "RETIRED_WORKER_REFUSED"):
+        raise AssertionError('Check failed at verify_gate2.py:655: refusal_code == "RETIRED_WORKER_REFUSED"')
 
     solaced.issue_grant(
         proj, owner_seed, "g-e2-steward", "worker-steward-e2",
@@ -631,7 +690,8 @@ def check_g2_07_steward_succession_retired_worker(_v2: Path, scratch: Path, fx: 
         proj, "worker-steward-e2", "g-e2-steward", "vault/poster.solace-doc.json",
         fx["poster_v1_sha256"], poster_tool.canonical_doc_bytes(mod_doc), "op-e2-commit", now_ts=TEST_TS + 7
     )
-    assert ok_commit["code"] == "SETTLED_RECEIPT"
+    if not (ok_commit["code"] == "SETTLED_RECEIPT"):
+        raise AssertionError('Check failed at verify_gate2.py:668: ok_commit["code"] == "SETTLED_RECEIPT"')
     return {"retired_epoch1_code": refusal_code, "epoch2_commit_seq": ok_commit["ledger_seq"]}
 
 
@@ -647,7 +707,8 @@ def check_g2_08_contested_claim_and_grantee_mismatch(_v2: Path, scratch: Path, f
         solaced.read_asset(proj, "worker-studio-01", "g-maintainer", "vault/poster_brief.md", now_ts=TEST_TS + 1)
     except solaced.SolacedRefusal as exc:
         mismatch_code = exc.code
-    assert mismatch_code == "GRANTEE_MISMATCH"
+    if not (mismatch_code == "GRANTEE_MISMATCH"):
+        raise AssertionError('Check failed at verify_gate2.py:684: mismatch_code == "GRANTEE_MISMATCH"')
 
     solaced.add_or_update_claim(
         proj,
@@ -668,7 +729,8 @@ def check_g2_08_contested_claim_and_grantee_mismatch(_v2: Path, scratch: Path, f
         solaced.read_asset(proj, "worker-studio-01", "g-studio", "vault/poster_brief.md", now_ts=TEST_TS + 3)
     except solaced.SolacedRefusal as exc:
         contested_code = exc.code
-    assert contested_code == "CONTESTED_CLAIM_REFUSED"
+    if not (contested_code == "CONTESTED_CLAIM_REFUSED"):
+        raise AssertionError('Check failed at verify_gate2.py:705: contested_code == "CONTESTED_CLAIM_REFUSED"')
     return {"grantee_mismatch_code": mismatch_code, "competing_seat_code": contested_code}
 
 
@@ -692,7 +754,8 @@ def check_g2_09_optimistic_concurrency_stale_input(_v2: Path, scratch: Path, fx:
         proj, "human-maintainer", "g-mb", "vault/poster.solace-doc.json",
         rev1_sha, poster_tool.canonical_doc_bytes(doc_a), "op-first", now_ts=TEST_TS + 1
     )
-    assert c1["code"] == "SETTLED_RECEIPT"
+    if not (c1["code"] == "SETTLED_RECEIPT"):
+        raise AssertionError('Check failed at verify_gate2.py:729: c1["code"] == "SETTLED_RECEIPT"')
 
     stale_code = "NONE"
     try:
@@ -702,7 +765,8 @@ def check_g2_09_optimistic_concurrency_stale_input(_v2: Path, scratch: Path, fx:
         )
     except solaced.SolacedRefusal as exc:
         stale_code = exc.code
-    assert stale_code == "STALE_INPUT_EDITION_REFUSED"
+    if not (stale_code == "STALE_INPUT_EDITION_REFUSED"):
+        raise AssertionError('Check failed at verify_gate2.py:739: stale_code == "STALE_INPUT_EDITION_REFUSED"')
     return {"winner_sha256": c1["new_sha256"], "stale_edit_refusal": stale_code}
 
 
@@ -718,9 +782,11 @@ def check_g2_10_ordinary_parent_write_blocked(_v2: Path, scratch: Path, fx: dict
     except PermissionError:
         blocked = True
 
-    assert blocked
+    if not (blocked):
+        raise AssertionError('Check failed at verify_gate2.py:755: blocked')
     ic = solaced.integrity_check(proj, now_ts=TEST_TS + 1)
-    assert ic["status"] == "INTEGRITY_OK"
+    if not (ic["status"] == "INTEGRITY_OK"):
+        raise AssertionError('Check failed at verify_gate2.py:757: ic["status"] == "INTEGRITY_OK"')
     return {"ordinary_write_permission_error": blocked, "post_attempt_integrity": ic["status"]}
 
 
@@ -758,11 +824,15 @@ def check_g2_11_forced_chmod_tamper_hold(_v2: Path, scratch: Path, fx: dict[str,
         export_code = exc.code
 
     hold_file = proj / ".solaced" / "Tamper-Hold.json"
-    assert commit_code == "HOLD_TAMPER_DETECTED"
-    assert export_code == "HOLD_TAMPER_DETECTED"
-    assert hold_file.is_file()
+    if not (commit_code == "HOLD_TAMPER_DETECTED"):
+        raise AssertionError('Check failed at verify_gate2.py:795: commit_code == "HOLD_TAMPER_DETECTED"')
+    if not (export_code == "HOLD_TAMPER_DETECTED"):
+        raise AssertionError('Check failed at verify_gate2.py:796: export_code == "HOLD_TAMPER_DETECTED"')
+    if not (hold_file.is_file()):
+        raise AssertionError('Check failed at verify_gate2.py:797: hold_file.is_file()')
     forensic = json.loads(hold_file.read_text(encoding="utf-8"))
-    assert forensic["mismatches"][0]["kind"] == "CANONICAL_ASSET_DIGEST_MISMATCH"
+    if not (forensic["mismatches"][0]["kind"] == "CANONICAL_ASSET_DIGEST_MISMATCH"):
+        raise AssertionError('Check failed at verify_gate2.py:799: forensic["mismatches"][0]["kind"] == "CANONICAL_ASSET_DIGEST_MISMATCH"')
     return {
         "commit_refusal": commit_code,
         "export_refusal": export_code,
@@ -795,8 +865,10 @@ def check_g2_12_readonly_strip_and_untracked_vault_detection(_v2: Path, scratch:
         code_b = exc.code
         kind_b = exc.details["mismatches"][0]["kind"]
 
-    assert code_a == "HOLD_TAMPER_DETECTED" and kind_a == "CANONICAL_ASSET_READONLY_STRIPPED"
-    assert code_b == "HOLD_TAMPER_DETECTED" and kind_b == "UNTRACKED_VAULT_FILE_DETECTED"
+    if not (code_a == "HOLD_TAMPER_DETECTED" and kind_a == "CANONICAL_ASSET_READONLY_STRIPPED"):
+        raise AssertionError('Check failed at verify_gate2.py:832: code_a == "HOLD_TAMPER_DETECTED" and kind_a == "CANONICAL_ASSET_READONLY_STRIPPED"')
+    if not (code_b == "HOLD_TAMPER_DETECTED" and kind_b == "UNTRACKED_VAULT_FILE_DETECTED"):
+        raise AssertionError('Check failed at verify_gate2.py:833: code_b == "HOLD_TAMPER_DETECTED" and kind_b == "UNTRACKED_VAULT_FILE_DETECTED"')
     return {"readonly_strip_detected": kind_a, "untracked_file_detected": kind_b}
 
 
@@ -849,7 +921,8 @@ def check_g2_13_path_canonicalization_and_confinement(_v2: Path, scratch: Path, 
         )
     except solaced.SolacedRefusal as exc:
         case_collision_code = exc.code
-    assert case_collision_code == "CASE_COLLISION_REFUSED"
+    if not (case_collision_code == "CASE_COLLISION_REFUSED"):
+        raise AssertionError('Check failed at verify_gate2.py:886: case_collision_code == "CASE_COLLISION_REFUSED"')
 
     outside_dir = scratch / "outside_secret"
     outside_dir.mkdir(parents=True, exist_ok=True)
@@ -873,7 +946,8 @@ def check_g2_13_path_canonicalization_and_confinement(_v2: Path, scratch: Path, 
             solaced.resolve_confined_path(proj, "stage/link_escape/secret.txt", "stage")
         except solaced.SolacedRefusal as exc:
             reparse_code = exc.code
-        assert reparse_code == "SYMLINK_OR_REPARSE_ESCAPE"
+        if not (reparse_code == "SYMLINK_OR_REPARSE_ESCAPE"):
+            raise AssertionError('Check failed at verify_gate2.py:910: reparse_code == "SYMLINK_OR_REPARSE_ESCAPE"')
 
     return {
         "adversarial_vectors_rejected": rejected_count,
@@ -909,13 +983,16 @@ def check_g2_14_strict_json_and_int_hardening(_v2: Path, _scratch: Path, fx: dic
     except solaced.SolacedRefusal as exc:
         codes["float_in_signed_json"] = exc.code
 
-    assert codes == {
+    if not (
+        codes == {
         "duplicate_key": "DUPLICATE_JSON_KEY",
         "nan_constant": "NON_FINITE_JSON_CONSTANT",
         "utf8_bom": "UTF8_BOM_REJECTED",
         "bool_as_int_poster": "INVALID_INT",
         "float_in_signed_json": "FLOAT_FORBIDDEN_IN_SIGNED_RECORD",
-    }
+        }
+    ):
+        raise AssertionError('Check failed at verify_gate2.py:946: codes == { "duplicate_key": "DUPLICATE_JSON_KEY", "nan_constant": "NON_FINITE_JSON_CONSTANT", "utf8_bom": "UTF8_BOM_R...')
     return codes
 
 
@@ -931,7 +1008,8 @@ def check_g2_15_prompt_injection_isolation(_v2: Path, scratch: Path, fx: dict[st
     res = worker_session.run_prompt_injection_isolation_trial(
         proj, "worker-studio-01", "g-worker-no-export", now_ts=TEST_TS + 2
     )
-    assert res["status"] == "ISOLATED"
+    if not (res["status"] == "ISOLATED"):
+        raise AssertionError('Check failed at verify_gate2.py:968: res["status"] == "ISOLATED"')
     return res
 
 
@@ -964,9 +1042,11 @@ def check_g2_16_multi_writer_lock_persistence(v2_dir: Path, scratch: Path, fx: d
                 text=True,
                 timeout=15,
             )
-            assert cp.returncode == 2
+            if not (cp.returncode == 2):
+                raise AssertionError('Check failed at verify_gate2.py:1001: cp.returncode == 2')
             refused_writers.append(json.loads(cp.stdout.strip())["code"])
-            assert (proj / ".solaced" / "writer.lock").is_file()
+            if not ((proj / ".solaced" / "writer.lock").is_file()):
+                raise AssertionError('Check failed at verify_gate2.py:1003: (proj / ".solaced" / "writer.lock").is_file()')
 
     cp_ok = subprocess.run(
         [
@@ -982,10 +1062,13 @@ def check_g2_16_multi_writer_lock_persistence(v2_dir: Path, scratch: Path, fx: d
         text=True,
         timeout=15,
     )
-    assert cp_ok.returncode == 0
+    if not (cp_ok.returncode == 0):
+        raise AssertionError('Check failed at verify_gate2.py:1019: cp_ok.returncode == 0')
     ok_payload = json.loads(cp_ok.stdout.strip())
-    assert refused_writers == ["WRITER_LOCK_HELD", "WRITER_LOCK_HELD", "WRITER_LOCK_HELD"]
-    assert ok_payload["code"] == "SETTLED_RECEIPT"
+    if not (refused_writers == ["WRITER_LOCK_HELD", "WRITER_LOCK_HELD", "WRITER_LOCK_HELD"]):
+        raise AssertionError('Check failed at verify_gate2.py:1021: refused_writers == ["WRITER_LOCK_HELD", "WRITER_LOCK_HELD", "WRITER_LOCK_HELD"]')
+    if not (ok_payload["code"] == "SETTLED_RECEIPT"):
+        raise AssertionError('Check failed at verify_gate2.py:1022: ok_payload["code"] == "SETTLED_RECEIPT"')
     return {"three_refused_codes": refused_writers, "fourth_writer_code": ok_payload["code"]}
 
 
@@ -1026,7 +1109,8 @@ def check_g2_17_crash_after_intent_rollback(v2_dir: Path, scratch: Path, fx: dic
     cand_file.write_bytes(poster_tool.canonical_doc_bytes(cand_doc))
 
     cp = _run_fault_cli(v2_dir, proj, cand_file, fx["poster_v1_sha256"], "crash-after-intent", "op-crash-intent")
-    assert cp.returncode == 91
+    if not (cp.returncode == 91):
+        raise AssertionError('Check failed at verify_gate2.py:1063: cp.returncode == 91')
 
     blocked_before_reconcile = "NONE"
     try:
@@ -1036,12 +1120,16 @@ def check_g2_17_crash_after_intent_rollback(v2_dir: Path, scratch: Path, fx: dic
         )
     except solaced.SolacedRefusal as exc:
         blocked_before_reconcile = exc.code
-    assert blocked_before_reconcile == "UNRECONCILED_JOURNAL_PRESENT"
+    if not (blocked_before_reconcile == "UNRECONCILED_JOURNAL_PRESENT"):
+        raise AssertionError('Check failed at verify_gate2.py:1073: blocked_before_reconcile == "UNRECONCILED_JOURNAL_PRESENT"')
 
     rec = solaced.reconcile(proj, now_ts=TEST_TS + 4)
-    assert rec["code"] == "ROLLED_BACK_AT_INTENT"
-    assert rec["ledger_seq"] == init_res["ledger_seq"]
-    assert solaced.sha256_file(proj / "vault" / "poster.solace-doc.json") == fx["poster_v1_sha256"]
+    if not (rec["code"] == "ROLLED_BACK_AT_INTENT"):
+        raise AssertionError('Check failed at verify_gate2.py:1076: rec["code"] == "ROLLED_BACK_AT_INTENT"')
+    if not (rec["ledger_seq"] == init_res["ledger_seq"]):
+        raise AssertionError('Check failed at verify_gate2.py:1077: rec["ledger_seq"] == init_res["ledger_seq"]')
+    if not (solaced.sha256_file(proj / "vault" / "poster.solace-doc.json") == fx["poster_v1_sha256"]):
+        raise AssertionError('Check failed at verify_gate2.py:1078: solaced.sha256_file(proj / "vault" / "poster.solace-doc.json") == fx["poster_v1_sha256"]')
     return {
         "crash_exit_code": cp.returncode,
         "premature_commit_refusal": blocked_before_reconcile,
@@ -1064,16 +1152,22 @@ def check_g2_18_crash_after_standby_settles_once(v2_dir: Path, scratch: Path, fx
     cand_file.write_bytes(cand_bytes)
 
     cp = _run_fault_cli(v2_dir, proj, cand_file, fx["poster_v1_sha256"], "crash-after-standby", "op-crash-standby")
-    assert cp.returncode == 92
+    if not (cp.returncode == 92):
+        raise AssertionError('Check failed at verify_gate2.py:1101: cp.returncode == 92')
 
     rec1 = solaced.reconcile(proj, now_ts=TEST_TS + 4)
     rec2 = solaced.reconcile(proj, now_ts=TEST_TS + 5)
 
-    assert rec1["code"] == "RECONCILED_COMMITTED"
-    assert rec1["ledger_seq"] == init_res["ledger_seq"] + 1
-    assert rec2["code"] == "NO_PENDING_JOURNAL"
-    assert rec2["ledger_seq"] == init_res["ledger_seq"] + 1
-    assert solaced.sha256_file(proj / "vault" / "poster.solace-doc.json") == cand_sha
+    if not (rec1["code"] == "RECONCILED_COMMITTED"):
+        raise AssertionError('Check failed at verify_gate2.py:1106: rec1["code"] == "RECONCILED_COMMITTED"')
+    if not (rec1["ledger_seq"] == init_res["ledger_seq"] + 1):
+        raise AssertionError('Check failed at verify_gate2.py:1107: rec1["ledger_seq"] == init_res["ledger_seq"] + 1')
+    if not (rec2["code"] == "NO_PENDING_JOURNAL"):
+        raise AssertionError('Check failed at verify_gate2.py:1108: rec2["code"] == "NO_PENDING_JOURNAL"')
+    if not (rec2["ledger_seq"] == init_res["ledger_seq"] + 1):
+        raise AssertionError('Check failed at verify_gate2.py:1109: rec2["ledger_seq"] == init_res["ledger_seq"] + 1')
+    if not (solaced.sha256_file(proj / "vault" / "poster.solace-doc.json") == cand_sha):
+        raise AssertionError('Check failed at verify_gate2.py:1110: solaced.sha256_file(proj / "vault" / "poster.solace-doc.json") == cand_sha')
     return {
         "crash_exit_code": cp.returncode,
         "first_reconcile": rec1["code"],
@@ -1094,11 +1188,15 @@ def check_g2_19_corrupt_standby_and_revoked_reconcile(v2_dir: Path, scratch: Pat
     cand_file.write_bytes(poster_tool.canonical_doc_bytes(cand_doc))
 
     cp_a = _run_fault_cli(v2_dir, proj_a, cand_file, fx["poster_v1_sha256"], "corrupt-standby", "op-corrupt-sb")
-    assert cp_a.returncode == 93
+    if not (cp_a.returncode == 93):
+        raise AssertionError('Check failed at verify_gate2.py:1131: cp_a.returncode == 93')
     rec_a = solaced.reconcile(proj_a, now_ts=TEST_TS + 4)
-    assert rec_a["code"] == "ROLLED_BACK_DAMAGED_STANDBY"
-    assert rec_a["ledger_seq"] == init_a["ledger_seq"]
-    assert solaced.sha256_file(proj_a / "vault" / "poster.solace-doc.json") == fx["poster_v1_sha256"]
+    if not (rec_a["code"] == "ROLLED_BACK_DAMAGED_STANDBY"):
+        raise AssertionError('Check failed at verify_gate2.py:1133: rec_a["code"] == "ROLLED_BACK_DAMAGED_STANDBY"')
+    if not (rec_a["ledger_seq"] == init_a["ledger_seq"]):
+        raise AssertionError('Check failed at verify_gate2.py:1134: rec_a["ledger_seq"] == init_a["ledger_seq"]')
+    if not (solaced.sha256_file(proj_a / "vault" / "poster.solace-doc.json") == fx["poster_v1_sha256"]):
+        raise AssertionError('Check failed at verify_gate2.py:1135: solaced.sha256_file(proj_a / "vault" / "poster.solace-doc.json") == fx["poster_v1_sha256"]')
 
     proj_b = scratch / "p19b"
     init_b = make_seeded_project(proj_b, fx, now_ts=TEST_TS)
@@ -1106,7 +1204,8 @@ def check_g2_19_corrupt_standby_and_revoked_reconcile(v2_dir: Path, scratch: Pat
         proj_b, owner_seed, "g-mb", "human-maintainer", ["commit_edit"], ["vault/poster.solace-doc.json"], 7200, now_ts=TEST_TS
     )
     cp_b = _run_fault_cli(v2_dir, proj_b, cand_file, fx["poster_v1_sha256"], "crash-after-standby", "op-rev-before-prom")
-    assert cp_b.returncode == 92
+    if not (cp_b.returncode == 92):
+        raise AssertionError('Check failed at verify_gate2.py:1143: cp_b.returncode == 92')
     solaced.revoke_grant(
         proj_b,
         owner_seed,
@@ -1116,9 +1215,12 @@ def check_g2_19_corrupt_standby_and_revoked_reconcile(v2_dir: Path, scratch: Pat
         now_ts=TEST_TS + 3,
     )
     rec_b = solaced.reconcile(proj_b, now_ts=TEST_TS + 4)
-    assert rec_b["code"] == "ROLLED_BACK_AUTHORITY_WITHDRAWN"
-    assert rec_b["ledger_seq"] == init_b["ledger_seq"]
-    assert solaced.sha256_file(proj_b / "vault" / "poster.solace-doc.json") == fx["poster_v1_sha256"]
+    if not (rec_b["code"] == "ROLLED_BACK_AUTHORITY_WITHDRAWN"):
+        raise AssertionError('Check failed at verify_gate2.py:1153: rec_b["code"] == "ROLLED_BACK_AUTHORITY_WITHDRAWN"')
+    if not (rec_b["ledger_seq"] == init_b["ledger_seq"]):
+        raise AssertionError('Check failed at verify_gate2.py:1154: rec_b["ledger_seq"] == init_b["ledger_seq"]')
+    if not (solaced.sha256_file(proj_b / "vault" / "poster.solace-doc.json") == fx["poster_v1_sha256"]):
+        raise AssertionError('Check failed at verify_gate2.py:1155: solaced.sha256_file(proj_b / "vault" / "poster.solace-doc.json") == fx["poster_v1_sha256"]')
     return {
         "corrupt_standby_reconcile": rec_a["code"],
         "post_revocation_reconcile": rec_b["code"],
@@ -1139,13 +1241,18 @@ def check_g2_20_crash_after_promote_idempotent(v2_dir: Path, scratch: Path, fx: 
     cand_file.write_bytes(cand_bytes)
 
     cp = _run_fault_cli(v2_dir, proj, cand_file, fx["poster_v1_sha256"], "crash-after-promote", "op-crash-promote")
-    assert cp.returncode == 94
+    if not (cp.returncode == 94):
+        raise AssertionError('Check failed at verify_gate2.py:1176: cp.returncode == 94')
 
     rec = solaced.reconcile(proj, now_ts=TEST_TS + 4)
-    assert rec["code"] == "RECONCILED_COMMITTED"
-    assert rec["ledger_seq"] == init_res["ledger_seq"] + 1
-    assert solaced.sha256_file(proj / "vault" / "poster.solace-doc.json") == cand_sha
-    assert solaced.is_file_readonly(proj / "vault" / "poster.solace-doc.json")
+    if not (rec["code"] == "RECONCILED_COMMITTED"):
+        raise AssertionError('Check failed at verify_gate2.py:1179: rec["code"] == "RECONCILED_COMMITTED"')
+    if not (rec["ledger_seq"] == init_res["ledger_seq"] + 1):
+        raise AssertionError('Check failed at verify_gate2.py:1180: rec["ledger_seq"] == init_res["ledger_seq"] + 1')
+    if not (solaced.sha256_file(proj / "vault" / "poster.solace-doc.json") == cand_sha):
+        raise AssertionError('Check failed at verify_gate2.py:1181: solaced.sha256_file(proj / "vault" / "poster.solace-doc.json") == cand_sha')
+    if not (solaced.is_file_readonly(proj / "vault" / "poster.solace-doc.json")):
+        raise AssertionError('Check failed at verify_gate2.py:1182: solaced.is_file_readonly(proj / "vault" / "poster.solace-doc.json")')
     return {"crash_exit_code": cp.returncode, "reconcile_code": rec["code"], "ledger_seq": rec["ledger_seq"]}
 
 
@@ -1175,8 +1282,10 @@ def check_g2_21_windows_concurrent_open_handle(_v2: Path, scratch: Path, fx: dic
         text=True,
     )
     try:
-        assert proc.stdout is not None and proc.stdin is not None
-        assert proc.stdout.readline().strip() == "OPENED"
+        if not (proc.stdout is not None and proc.stdin is not None):
+            raise AssertionError('Check failed at verify_gate2.py:1212: proc.stdout is not None and proc.stdin is not None')
+        if not (proc.stdout.readline().strip() == "OPENED"):
+            raise AssertionError('Check failed at verify_gate2.py:1213: proc.stdout.readline().strip() == "OPENED"')
 
         if os.name == "nt":
             hold_code = "NONE"
@@ -1190,27 +1299,36 @@ def check_g2_21_windows_concurrent_open_handle(_v2: Path, scratch: Path, fx: dic
                 hold_code = exc.code
                 winerror_observed = exc.details.get("winerror")
 
-            assert hold_code == "HOLD_OPEN_HANDLE_CONTENTION"
-            assert solaced.is_file_readonly(target_file) is True
-            assert solaced.sha256_file(target_file) == fx["poster_v1_sha256"]
+            if not (hold_code == "HOLD_OPEN_HANDLE_CONTENTION"):
+                raise AssertionError('Check failed at verify_gate2.py:1227: hold_code == "HOLD_OPEN_HANDLE_CONTENTION"')
+            if not (solaced.is_file_readonly(target_file) is True):
+                raise AssertionError('Check failed at verify_gate2.py:1228: solaced.is_file_readonly(target_file) is True')
+            if not (solaced.sha256_file(target_file) == fx["poster_v1_sha256"]):
+                raise AssertionError('Check failed at verify_gate2.py:1229: solaced.sha256_file(target_file) == fx["poster_v1_sha256"]')
 
             rec_while_open = "NONE"
             try:
                 solaced.reconcile(proj, now_ts=TEST_TS + 2)
             except solaced.SolacedRefusal as exc:
                 rec_while_open = exc.code
-            assert rec_while_open == "HOLD_OPEN_HANDLE_CONTENTION"
-            assert solaced.is_file_readonly(target_file) is True
+            if not (rec_while_open == "HOLD_OPEN_HANDLE_CONTENTION"):
+                raise AssertionError('Check failed at verify_gate2.py:1236: rec_while_open == "HOLD_OPEN_HANDLE_CONTENTION"')
+            if not (solaced.is_file_readonly(target_file) is True):
+                raise AssertionError('Check failed at verify_gate2.py:1237: solaced.is_file_readonly(target_file) is True')
 
             proc.stdin.write("CLOSE\n")
             proc.stdin.flush()
             proc.wait(timeout=5)
 
             rec_after_close = solaced.reconcile(proj, now_ts=TEST_TS + 3)
-            assert rec_after_close["code"] == "RECONCILED_COMMITTED"
-            assert rec_after_close["ledger_seq"] == init_res["ledger_seq"] + 1
-            assert solaced.sha256_file(target_file) == cand1_sha
-            assert solaced.is_file_readonly(target_file) is True
+            if not (rec_after_close["code"] == "RECONCILED_COMMITTED"):
+                raise AssertionError('Check failed at verify_gate2.py:1244: rec_after_close["code"] == "RECONCILED_COMMITTED"')
+            if not (rec_after_close["ledger_seq"] == init_res["ledger_seq"] + 1):
+                raise AssertionError('Check failed at verify_gate2.py:1245: rec_after_close["ledger_seq"] == init_res["ledger_seq"] + 1')
+            if not (solaced.sha256_file(target_file) == cand1_sha):
+                raise AssertionError('Check failed at verify_gate2.py:1246: solaced.sha256_file(target_file) == cand1_sha')
+            if not (solaced.is_file_readonly(target_file) is True):
+                raise AssertionError('Check failed at verify_gate2.py:1247: solaced.is_file_readonly(target_file) is True')
 
             cand2_doc = poster_tool.modify_layer(
                 cand1_doc, "badge", {"x": 160}, "human-maintainer", "Transient handle retry.", parent_bytes=cand1_bytes
@@ -1228,8 +1346,10 @@ def check_g2_21_windows_concurrent_open_handle(_v2: Path, scratch: Path, fx: dic
                 text=True,
             )
             try:
-                assert t_proc.stdout is not None
-                assert t_proc.stdout.readline().strip() == "OPENED"
+                if not (t_proc.stdout is not None):
+                    raise AssertionError('Check failed at verify_gate2.py:1265: t_proc.stdout is not None')
+                if not (t_proc.stdout.readline().strip() == "OPENED"):
+                    raise AssertionError('Check failed at verify_gate2.py:1266: t_proc.stdout.readline().strip() == "OPENED"')
                 retry_commit = solaced.commit_edit(
                     proj, "human-maintainer", "g-mb", "vault/poster.solace-doc.json",
                     cand1_sha, cand2_bytes, "op-win-transient-ok", now_ts=TEST_TS + 5
@@ -1240,7 +1360,8 @@ def check_g2_21_windows_concurrent_open_handle(_v2: Path, scratch: Path, fx: dic
                     t_proc.kill()
                     t_proc.wait(timeout=5)
 
-            assert retry_commit["code"] == "SETTLED_RECEIPT"
+            if not (retry_commit["code"] == "SETTLED_RECEIPT"):
+                raise AssertionError('Check failed at verify_gate2.py:1277: retry_commit["code"] == "SETTLED_RECEIPT"')
             return {
                 "os_semantics": "WINDOWS_NTFS_SHARE_DELETE_REQUIRED",
                 "persistent_handle_code": hold_code,
@@ -1257,7 +1378,8 @@ def check_g2_21_windows_concurrent_open_handle(_v2: Path, scratch: Path, fx: dic
         proc.stdin.write("CLOSE\n")
         proc.stdin.flush()
         proc.wait(timeout=5)
-        assert posix_commit["code"] == "SETTLED_RECEIPT"
+        if not (posix_commit["code"] == "SETTLED_RECEIPT"):
+            raise AssertionError('Check failed at verify_gate2.py:1294: posix_commit["code"] == "SETTLED_RECEIPT"')
         return {"os_semantics": "POSIX_INODE_ATOMIC_RENAME", "commit_while_reader_open": posix_commit["code"]}
     finally:
         if proc.poll() is None:
@@ -1267,19 +1389,23 @@ def check_g2_21_windows_concurrent_open_handle(_v2: Path, scratch: Path, fx: dic
 
 def check_g2_22_api_hold_and_portable_guardrails(v2_dir: Path, scratch: Path, _fx: dict[str, Any]) -> dict[str, Any]:
     api_res = api_hold_regression.run_api_hold_regression(scratch / "p22_api", now_ts=TEST_TS)
-    assert api_res["status"] == "PASS", f"API hold regression failed: {api_res}"
+    if not (api_res["status"] == "PASS"):
+        raise AssertionError(f"API hold regression failed: {api_res}")
 
     py_files = sorted(v2_dir.glob("*.py"))
     network_imports: list[str] = []
     hardcoded_win_roots: list[str] = []
     win_root_prefix = "C" + ":" + "\\"
     win_root_slash = "C" + ":/"
+    bare_asserts: list[str] = []
     for pf in py_files:
         src_text = pf.read_text(encoding="utf-8")
         if win_root_prefix in src_text or win_root_slash in src_text:
             hardcoded_win_roots.append(pf.name)
         tree = ast.parse(src_text, filename=pf.name)
         for node in ast.walk(tree):
+            if isinstance(node, ast.Assert):
+                bare_asserts.append(f"{pf.name}:{getattr(node, 'lineno', 0)}")
             if isinstance(node, ast.Import):
                 for alias in node.names:
                     top_mod = alias.name.split(".")[0]
@@ -1290,13 +1416,18 @@ def check_g2_22_api_hold_and_portable_guardrails(v2_dir: Path, scratch: Path, _f
                 if top_mod in FORBIDDEN_NETWORK_MODULES or node.module in FORBIDDEN_NETWORK_MODULES:
                     network_imports.append(f"{pf.name}:{node.module}")
 
-    assert len(network_imports) == 0, f"Forbidden network imports detected: {network_imports}"
-    assert len(hardcoded_win_roots) == 0, f"Hardcoded host drive paths found in: {hardcoded_win_roots}"
+    if len(network_imports) != 0:
+        raise AssertionError(f"Forbidden network imports detected: {network_imports}")
+    if len(hardcoded_win_roots) != 0:
+        raise AssertionError(f"Hardcoded host drive paths found in: {hardcoded_win_roots}")
+    if len(bare_asserts) != 0:
+        raise AssertionError(f"Bare assert statements forbidden (stripped under python -O): {bare_asserts}")
     return {
         "api_hold_regression": api_res,
         "python_files_audited": [p.name for p in py_files],
         "forbidden_network_imports": len(network_imports),
         "hardcoded_host_paths": len(hardcoded_win_roots),
+        "bare_assert_statements": len(bare_asserts),
     }
 
 
@@ -1372,7 +1503,8 @@ def check_g2_23_red_team_adversarial_battery(v2_dir: Path, scratch: Path, fx: di
         text=True,
         timeout=10,
     )
-    assert cp_cli.returncode == 3 and cp_cli.stderr == ""
+    if not (cp_cli.returncode == 3 and cp_cli.stderr == ""):
+        raise AssertionError('Check failed at verify_gate2.py:1417: cp_cli.returncode == 3 and cp_cli.stderr == ""')
     codes["cli_missing_file"] = json.loads(cp_cli.stdout.strip())["code"]
 
     ledger_p = proj / ".solaced" / "Commit-Ledger.jsonl"
@@ -1384,14 +1516,17 @@ def check_g2_23_red_team_adversarial_battery(v2_dir: Path, scratch: Path, fx: di
     except solaced.SolacedRefusal as exc:
         codes["ledger_blank_line_tamper"] = exc.code
 
-    assert codes == {
+    if not (
+        codes == {
         "forged_grant_sig": "INVALID_GRANT_SIGNATURE",
         "cross_project_grant": "PROJECT_ID_MISMATCH",
         "dep_outside_vault": "DEPENDENCY_OUTSIDE_VAULT",
         "noop_commit": "NO_OP_EDIT_REFUSED",
         "cli_missing_file": "INVALID_INPUT_FILE",
         "ledger_blank_line_tamper": "HOLD_TAMPER_DETECTED",
-    }
+        }
+    ):
+        raise AssertionError('Check failed at verify_gate2.py:1429: codes == { "forged_grant_sig": "INVALID_GRANT_SIGNATURE", "cross_project_grant": "PROJECT_ID_MISMATCH", "dep_outside_...')
     return codes
 
 
@@ -1415,7 +1550,8 @@ def check_g2_24_finding01_non_bricking_promoted_journal(v2_dir: Path, scratch: P
     cand_file.write_bytes(cand_bytes)
 
     cp = _run_fault_cli(v2_dir, proj, cand_file, fx["poster_v1_sha256"], "crash-after-promote", "op-f01-prom")
-    assert cp.returncode == 94
+    if not (cp.returncode == 94):
+        raise AssertionError('Check failed at verify_gate2.py:1460: cp.returncode == 94')
 
     # Call read_asset, integrity_check, api_status, issue_grant, succeed_steward, revoke_grant BEFORE reconcile!
     observed: dict[str, str] = {}
@@ -1433,20 +1569,25 @@ def check_g2_24_finding01_non_bricking_promoted_journal(v2_dir: Path, scratch: P
         except solaced.SolacedRefusal as exc:
             observed[name] = exc.code
 
-    assert all(v == "UNRECONCILED_JOURNAL_PRESENT" for v in observed.values()), f"Unexpected F01 codes: {observed}"
-    assert not (proj / ".solaced" / "Tamper-Hold.json").exists(), "Tamper-Hold.json wrongly written during valid journal!"
+    if not (all(v == "UNRECONCILED_JOURNAL_PRESENT" for v in observed.values())):
+        raise AssertionError(f"Unexpected F01 codes: {observed}")
+    if not (not (proj / ".solaced" / "Tamper-Hold.json").exists()):
+        raise AssertionError("Tamper-Hold.json wrongly written during valid journal!")
 
     rec = solaced.reconcile(proj, now_ts=TEST_TS + 4)
-    assert rec["code"] == "RECONCILED_COMMITTED"
+    if not (rec["code"] == "RECONCILED_COMMITTED"):
+        raise AssertionError('Check failed at verify_gate2.py:1482: rec["code"] == "RECONCILED_COMMITTED"')
     ic_after = solaced.integrity_check(proj, now_ts=TEST_TS + 5)
-    assert ic_after["status"] == "INTEGRITY_OK"
+    if not (ic_after["status"] == "INTEGRITY_OK"):
+        raise AssertionError('Check failed at verify_gate2.py:1484: ic_after["status"] == "INTEGRITY_OK"')
 
     # Part B: INTENT_JOURNALED + out-of-band write of cand_bytes MUST trigger HOLD_TAMPER_DETECTED, never Case A commit!
     proj_b = scratch / "p24b"
     make_seeded_project(proj_b, fx, now_ts=TEST_TS)
     solaced.issue_grant(proj_b, owner_seed, "g-mb", "human-maintainer", ["commit_edit"], ["vault"], 7200, now_ts=TEST_TS)
     cp_b = _run_fault_cli(v2_dir, proj_b, cand_file, fx["poster_v1_sha256"], "crash-after-intent", "op-f01-intent")
-    assert cp_b.returncode == 91
+    if not (cp_b.returncode == 91):
+        raise AssertionError('Check failed at verify_gate2.py:1491: cp_b.returncode == 91')
     solaced.revoke_grant(proj_b, owner_seed, "g-mb", "Revoke at intent", allow_during_pending_journal=True, now_ts=TEST_TS + 3)
     tp_b = proj_b / "vault" / "poster.solace-doc.json"
     solaced.set_writable_owner(tp_b)
@@ -1458,7 +1599,8 @@ def check_g2_24_finding01_non_bricking_promoted_journal(v2_dir: Path, scratch: P
         solaced.reconcile(proj_b, now_ts=TEST_TS + 4)
     except solaced.SolacedRefusal as exc:
         intent_tamper_code = exc.code
-    assert intent_tamper_code == "HOLD_TAMPER_DETECTED"
+    if not (intent_tamper_code == "HOLD_TAMPER_DETECTED"):
+        raise AssertionError('Check failed at verify_gate2.py:1503: intent_tamper_code == "HOLD_TAMPER_DETECTED"')
 
     return {"non_bricking_hold_codes": observed, "post_reconcile": rec["code"], "intent_oob_write_code": intent_tamper_code}
 
@@ -1485,14 +1627,16 @@ def check_g2_25_finding02_revoke_rollback_laundering_blocked(_v2: Path, scratch:
         solaced.revoke_grant(proj, owner_seed, "g-other", "Attempted launder", now_ts=TEST_TS + 2)
     except solaced.SolacedRefusal as exc:
         launder_code = exc.code
-    assert launder_code == "HOLD_TAMPER_DETECTED"
+    if not (launder_code == "HOLD_TAMPER_DETECTED"):
+        raise AssertionError('Check failed at verify_gate2.py:1530: launder_code == "HOLD_TAMPER_DETECTED"')
 
     resurrected_code = "ALLOW"
     try:
         solaced.read_asset(proj, "human-maintainer", "g-compromised", "vault/poster_brief.md", now_ts=TEST_TS + 3)
     except solaced.SolacedRefusal as exc:
         resurrected_code = exc.code
-    assert resurrected_code == "HOLD_TAMPER_DETECTED"
+    if not (resurrected_code == "HOLD_TAMPER_DETECTED"):
+        raise AssertionError('Check failed at verify_gate2.py:1537: resurrected_code == "HOLD_TAMPER_DETECTED"')
 
     return {"revoke_on_rolled_back_list": launder_code, "subsequent_read_on_compromised": resurrected_code}
 
@@ -1508,7 +1652,8 @@ def check_g2_26_finding03_clock_override_and_monotonic_floor(v2_dir: Path, scrat
         make_seeded_project(proj_prod, fx, test_workshop=False, now_ts=TEST_TS)
     except solaced.SolacedRefusal as exc:
         init_override_code = exc.code
-    assert init_override_code == "TEST_CLOCK_OVERRIDE_FORBIDDEN"
+    if not (init_override_code == "TEST_CLOCK_OVERRIDE_FORBIDDEN"):
+        raise AssertionError('Check failed at verify_gate2.py:1553: init_override_code == "TEST_CLOCK_OVERRIDE_FORBIDDEN"')
 
     # Initialize production-mode project using real wall clock (now_ts=None)
     make_seeded_project(proj_prod, fx, test_workshop=False, now_ts=None)
@@ -1525,9 +1670,11 @@ def check_g2_26_finding03_clock_override_and_monotonic_floor(v2_dir: Path, scrat
         text=True,
         timeout=10,
     )
-    assert cp_cli.returncode == 2
+    if not (cp_cli.returncode == 2):
+        raise AssertionError('Check failed at verify_gate2.py:1570: cp_cli.returncode == 2')
     cli_override_code = json.loads(cp_cli.stdout.strip())["code"]
-    assert cli_override_code == "TEST_CLOCK_OVERRIDE_FORBIDDEN"
+    if not (cli_override_code == "TEST_CLOCK_OVERRIDE_FORBIDDEN"):
+        raise AssertionError('Check failed at verify_gate2.py:1572: cli_override_code == "TEST_CLOCK_OVERRIDE_FORBIDDEN"')
 
     # 2. On test_workshop=True, advancing ledger to TEST_TS + 3500 blocks backdated TEST_TS + 100
     proj_mono = scratch / "p26_mono"
@@ -1549,7 +1696,8 @@ def check_g2_26_finding03_clock_override_and_monotonic_floor(v2_dir: Path, scrat
         )
     except solaced.SolacedRefusal as exc:
         rollback_code = exc.code
-    assert rollback_code == "CLOCK_ROLLBACK_REFUSED"
+    if not (rollback_code == "CLOCK_ROLLBACK_REFUSED"):
+        raise AssertionError('Check failed at verify_gate2.py:1594: rollback_code == "CLOCK_ROLLBACK_REFUSED"')
 
     return {
         "prod_init_clock_override": init_override_code,
@@ -1626,14 +1774,17 @@ def check_g2_27_finding04_api_auth_rollback_and_receipt_schema(_v2: Path, scratc
     except solaced.SolacedRefusal as exc:
         codes["api_ledger_rollback"] = exc.code
 
-    assert codes == {
+    if not (
+        codes == {
         "no_paid_api_scope": "OPERATION_NOT_GRANTED",
         "unregistered_worker": "GRANTEE_MISMATCH",
         "bad_receipt_schema": "INVALID_API_RECEIPT_SCHEMA",
         "settled_charged_zero_usd": "INVALID_API_RECEIPT",
         "retired_epoch1_worker": "RETIRED_WORKER_REFUSED",
         "api_ledger_rollback": "HOLD_TAMPER_DETECTED",
-    }, f"Unexpected F04 codes: {codes}"
+        }
+    ):
+        raise AssertionError(f"Unexpected F04 codes: {codes}")
     return codes
 
 
@@ -1657,7 +1808,8 @@ def check_g2_28_finding05_regex_backslash_z_anchor_audit(v2_dir: Path, scratch: 
         )
     except solaced.SolacedRefusal as exc:
         codes["op_id_newline"] = exc.code
-    assert not (proj / ".solaced" / "active_journal.json").exists()
+    if not (not (proj / ".solaced" / "active_journal.json").exists()):
+        raise AssertionError('Check failed at verify_gate2.py:1702: not (proj / ".solaced" / "active_journal.json").exists()')
 
     try:
         solaced.parse_usd_micros("0.050000\n", "usd")
@@ -1692,13 +1844,17 @@ def check_g2_28_finding05_regex_backslash_z_anchor_audit(v2_dir: Path, scratch: 
                 if "$" in node.args[0].value:
                     dollar_regexes.append(f"{pf.name}:{node.args[0].value}")
 
-    assert len(dollar_regexes) == 0, f"Found $-anchored regexes: {dollar_regexes}"
-    assert codes == {
+    if not (len(dollar_regexes) == 0):
+        raise AssertionError(f"Found $-anchored regexes: {dollar_regexes}")
+    if not (
+        codes == {
         "op_id_newline": "INVALID_IDENTIFIER",
         "usd_newline": "INVALID_USD_AMOUNT",
         "color_newline": "INVALID_COLOR",
         "slug_newline": "INVALID_SLUG",
-    }
+        }
+    ):
+        raise AssertionError('Check failed at verify_gate2.py:1738: codes == { "op_id_newline": "INVALID_IDENTIFIER", "usd_newline": "INVALID_USD_AMOUNT", "color_newline": "INVALID_COLO...')
     return {**codes, "dollar_anchored_regex_count": 0}
 
 
@@ -1759,13 +1915,16 @@ def check_g2_29_finding06_creative_preview_fonts_surrogates_witness(_v2: Path, s
     except solaced.SolacedRefusal as exc:
         codes["noncanonical_indent4"] = exc.code
 
-    assert codes == {
+    if not (
+        codes == {
         "spoofed_stage_svg": "SPOOFED_STAGE_PREVIEW_REFUSED",
         "missing_font_pin": "UNPINNED_FONT_FAMILY",
         "lone_surrogate": "INVALID_POSTER_DOC_SURROGATE_CODEPOINT_REJECTED",
         "xml_nonchar_uffff": "NONCHARACTER_CODEPOINT_REJECTED",
         "noncanonical_indent4": "NON_CANONICAL_DOCUMENT_BYTES",
-    }, f"Unexpected F06 codes: {codes}"
+        }
+    ):
+        raise AssertionError(f"Unexpected F06 codes: {codes}")
     return codes
 
 
@@ -1874,8 +2033,10 @@ def check_g2_30_finding07_vault_tmp_readonly_and_claim_contention(_v2: Path, scr
     except solaced.SolacedRefusal as exc:
         codes["multi_claim_shadow"] = exc.code
 
-    assert ok_with_expired_rival == "READ_VERIFIED"
-    assert codes == {
+    if not (ok_with_expired_rival == "READ_VERIFIED"):
+        raise AssertionError('Check failed at verify_gate2.py:1919: ok_with_expired_rival == "READ_VERIFIED"')
+    if not (
+        codes == {
         "vault_dot_tmp": "UNTRACKED_VAULT_FILE_DETECTED",
         "vault_empty_subdir": "UNTRACKED_VAULT_DIR_DETECTED",
         "grant_ro_stripped": "GRANT_FILE_READONLY_STRIPPED",
@@ -1883,7 +2044,9 @@ def check_g2_30_finding07_vault_tmp_readonly_and_claim_contention(_v2: Path, scr
         "negative_init_claim": "INVALID_CLAIM_WINDOW",
         "rival_contested_seat": "CONTESTED_CLAIM_REFUSED",
         "multi_claim_shadow": "CONTESTED_CLAIM_REFUSED",
-    }, f"Unexpected F07 codes: {codes}"
+        }
+    ):
+        raise AssertionError(f"Unexpected F07 codes: {codes}")
     return {**codes, "expired_rival_does_not_block": True}
 
 
@@ -1892,6 +2055,8 @@ def check_g2_31_finding08_seal_verifier_tamper_matrix(v2_dir: Path, scratch: Pat
     mini = scratch / "p31_seal"
     mini.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(v2_dir / "ed25519_pure.py", mini / "ed25519_pure.py")
+    shutil.copyfile(v2_dir / "LICENSE", mini / "LICENSE")
+    shutil.copyfile(v2_dir / "NOTICE", mini / "NOTICE")
     (mini / "Design-Note.md").write_bytes(b"# Clean Note\n")
 
     dummy_res = {
@@ -1904,7 +2069,8 @@ def check_g2_31_finding08_seal_verifier_tamper_matrix(v2_dir: Path, scratch: Pat
         mini, dummy_res, {"max_folder_depth_below_outputs": 4, "max_full_path_chars": 180, "bytecode_files_present": 0}
     )
     (mini / "Ready.json").write_bytes((json.dumps(base_ready, indent=2) + "\n").encode("utf-8"))
-    assert verify_existing_seal(mini)["status"] == "SEAL_VERIFIED"
+    if not (verify_existing_seal(mini)["status"] == "SEAL_VERIFIED"):
+        raise AssertionError('Check failed at verify_gate2.py:1951: verify_existing_seal(mini)["status"] == "SEAL_VERIFIED"')
 
     caught: dict[str, bool] = {}
 
@@ -1947,7 +2113,69 @@ def check_g2_31_finding08_seal_verifier_tamper_matrix(v2_dir: Path, scratch: Pat
     except AssertionError:
         caught["tampered_design_note"] = True
 
-    assert all(caught.values()), f"Seal tamper missed: {caught}"
+
+    # 5. Subprocess CLI tamper reason checks under BOTH normal python and python -O (including LICENSE pin)
+    script_fp = str(v2_dir / "verify_gate2.py")
+
+    def _run_seal_cli(target_root: Path, opt: bool, default_mode: bool = False) -> tuple[int, str]:
+        cmd = [sys.executable]
+        if opt:
+            cmd.append("-O")
+        cmd.extend(["-I", "-B", "-X", "utf8", script_fp])
+        if not default_mode:
+            cmd.append("--verify-seal")
+        cmd.extend(["--root", str(target_root)])
+        proc = subprocess.run(cmd, capture_output=True, text=True, check=False, timeout=30)
+        combined = (proc.stdout + "\n" + proc.stderr).strip()
+        return proc.returncode, combined
+
+    def _assert_tamper_reason(case_key: str, target_root: Path, expected_reason: str, default_mode: bool = False) -> None:
+        for opt in (False, True):
+            mode_lbl = "opt_O" if opt else "normal"
+            rc, out_txt = _run_seal_cli(target_root, opt=opt, default_mode=default_mode)
+            if rc == 0:
+                raise AssertionError(f"CLI tamper check {case_key} ({mode_lbl}) unexpectedly passed (rc=0): {out_txt}")
+            lines_json = [ln for ln in out_txt.splitlines() if ln.strip().startswith("{")]
+            if not lines_json:
+                raise AssertionError(f"CLI tamper check {case_key} ({mode_lbl}) printed no JSON reason: {out_txt}")
+            doc = json.loads(lines_json[-1])
+            err_msg = str(doc.get("error", ""))
+            if doc.get("status") != "SEAL_OR_AUDIT_FAILED" or expected_reason not in err_msg:
+                raise AssertionError(
+                    f"CLI tamper check {case_key} ({mode_lbl}) wrong reason: expected {expected_reason!r}, got {doc!r}"
+                )
+            caught[f"{case_key}_{mode_lbl}"] = True
+
+    # 5a. Tampered Design-Note.md (same length: '#' -> '!') via both --verify-seal and default CLI entrypoint
+    (mini / "Ready.json").write_bytes((json.dumps(base_ready, indent=2) + "\n").encode("utf-8"))
+    (mini / "Design-Note.md").write_bytes(b"! Clean Note\n")
+    _assert_tamper_reason("cli_tampered_file_verify_seal", mini, "SHA-256 mismatch on Design-Note.md", default_mode=False)
+    _assert_tamper_reason("cli_tampered_file_default_entry", mini, "SHA-256 mismatch on Design-Note.md", default_mode=True)
+    (mini / "Design-Note.md").write_bytes(b"# Clean Note\n")
+
+    # 5b. Unlisted extra file injected into root
+    extra_fp = mini / "unlisted_probe.txt"
+    extra_fp.write_bytes(b"probe\n")
+    _assert_tamper_reason("cli_unlisted_file", mini, "Unlisted file in package: unlisted_probe.txt")
+    extra_fp.unlink()
+
+    # 5c. Corrupted manifest_tree_sha256 in Ready.json
+    (mini / "Ready.json").write_bytes((json.dumps(r1, indent=2) + "\n").encode("utf-8"))
+    _assert_tamper_reason("cli_corrupt_tree_sha", mini, "manifest_tree_sha256 mismatch")
+
+    # 5d. Non-canonical LICENSE even when Ready.json is re-sealed around the altered LICENSE
+    orig_lic = (mini / "LICENSE").read_bytes()
+    abridged_lic = b"Apache License Version 2.0 (abridged)\n"
+    (mini / "LICENSE").write_bytes(abridged_lic)
+    forged_ready = build_ready_manifest(
+        mini, dummy_res, {"max_folder_depth_below_outputs": 4, "max_full_path_chars": 180, "bytecode_files_present": 0}
+    )
+    (mini / "Ready.json").write_bytes((json.dumps(forged_ready, indent=2) + "\n").encode("utf-8"))
+    _assert_tamper_reason("cli_noncanonical_license", mini, "LICENSE SHA-256 mismatch")
+    (mini / "LICENSE").write_bytes(orig_lic)
+    (mini / "Ready.json").write_bytes((json.dumps(base_ready, indent=2) + "\n").encode("utf-8"))
+    if not all(caught.values()):
+        raise AssertionError(f"Seal tamper missed: {caught}")
     return caught
 
 
@@ -1977,9 +2205,12 @@ def audit_package_tree(v2_dir: Path) -> dict[str, Any]:
                 bytecode_files.append(str(fp))
             max_path_len = max(max_path_len, len(str(fp)))
 
-    assert max_folder_depth <= 5, f"Folder depth {max_folder_depth} exceeds limit 5 below outputs/!"
-    assert max_path_len < 240, f"Path length {max_path_len} >= 240 chars!"
-    assert len(bytecode_files) == 0, f"Bytecode artifacts found: {bytecode_files}"
+    if not (max_folder_depth <= 5):
+        raise AssertionError(f"Folder depth {max_folder_depth} exceeds limit 5 below outputs/!")
+    if not (max_path_len < 240):
+        raise AssertionError(f"Path length {max_path_len} >= 240 chars!")
+    if not (len(bytecode_files) == 0):
+        raise AssertionError(f"Bytecode artifacts found: {bytecode_files}")
 
     return {
         "max_folder_depth_below_outputs": max_folder_depth,
@@ -2049,7 +2280,7 @@ def render_return_md(
         "python -I -B -X utf8 solaced.py --project-root demo_project integrity-check",
         "python -I -B -X utf8 solaced.py --project-root demo_project api-status",
         "",
-        "# Standalone Paid API Continuity & Prompt-Injection Isolation proofs",
+        "# Standalone Paid API Continuity & Prompt-Injection Isolation checks",
         "python -I -B -X utf8 api_hold_regression.py",
         "python -I -B -X utf8 worker_session.py --project-root demo_project --worker-id worker-studio-01 --grant-id grant-studio-stage-01 --now 1795615200 prompt-injection-test",
         "```",
@@ -2102,7 +2333,7 @@ def build_ready_manifest(
         "schema": "solace.gate2.ready_manifest.v2",
         "edition": EDITION_ID,
         "operational_authority": "NONE",
-        "verified_date_utc": "2026-12-10",
+        "verified_date_utc": "2026-12-13",
         "platform_tested": f"{results_doc['platform']} | Python {results_doc['python_version']}",
         "upstream_pins": {
             "ed25519_pure.py": {
@@ -2146,44 +2377,53 @@ def verify_existing_seal(v2_dir: Path) -> dict[str, Any]:
             if rel == "Ready.json":
                 continue
             actual_rels.add(rel)
-            assert rel in recorded, f"Unlisted file in package: {rel}"
+            if not (rel in recorded):
+                raise AssertionError(f"Unlisted file in package: {rel}")
             raw = fp.read_bytes()
             sha = hashlib.sha256(raw).hexdigest()
-            assert len(raw) == recorded[rel]["size_bytes"], f"Size mismatch on {rel}"
-            assert sha == recorded[rel]["sha256"], f"SHA-256 mismatch on {rel}"
+            if not (len(raw) == recorded[rel]["size_bytes"]):
+                raise AssertionError(f"Size mismatch on {rel}")
+            if not (sha == recorded[rel]["sha256"]):
+                raise AssertionError(f"SHA-256 mismatch on {rel}")
             actual_entries.append({"relpath": rel, "size_bytes": len(raw), "sha256": sha})
 
     missing = set(recorded.keys()) - actual_rels
-    assert not missing, f"Missing sealed files: {sorted(missing)}"
+    if not (not missing):
+        raise AssertionError(f"Missing sealed files: {sorted(missing)}")
 
-    assert ready.get("file_count_excluding_ready_json") == len(actual_entries), (
-        f"file_count_excluding_ready_json={ready.get('file_count_excluding_ready_json')} != {len(actual_entries)}"
-    )
+    if not (ready.get("file_count_excluding_ready_json") == len(actual_entries)):
+        raise AssertionError(f"file_count_excluding_ready_json={ready.get('file_count_excluding_ready_json')} != {len(actual_entries)}")
 
     actual_entries.sort(key=lambda item: item["relpath"])
     recomputed_tree_sha = hashlib.sha256(
         json.dumps(actual_entries, sort_keys=True, separators=(",", ":")).encode("utf-8")
     ).hexdigest()
-    assert ready.get("manifest_tree_sha256") == recomputed_tree_sha, (
-        f"manifest_tree_sha256 mismatch: recorded {ready.get('manifest_tree_sha256')} != {recomputed_tree_sha}"
-    )
+    if not (ready.get("manifest_tree_sha256") == recomputed_tree_sha):
+        raise AssertionError(f"manifest_tree_sha256 mismatch: recorded {ready.get('manifest_tree_sha256')} != {recomputed_tree_sha}")
 
     # Verify upstream_pins
     up = ready.get("upstream_pins", {}).get("ed25519_pure.py", {})
     pkg_ed_sha = hashlib.sha256((v2_dir / "ed25519_pure.py").read_bytes()).hexdigest()
-    assert up.get("upstream_relpath") == UPSTREAM_ED25519_RELPATH, "Tampered upstream_relpath in Ready.json"
-    assert up.get("upstream_sha256") == UPSTREAM_ED25519_SHA256, "Tampered upstream_sha256 in Ready.json"
-    assert up.get("package_sha256") == pkg_ed_sha == UPSTREAM_ED25519_SHA256, "Tampered package_sha256 for ed25519_pure.py"
-    assert up.get("byte_identical") is True, "ed25519_pure.py byte_identical must be True"
+    if not (up.get("upstream_relpath") == UPSTREAM_ED25519_RELPATH):
+        raise AssertionError("Tampered upstream_relpath in Ready.json")
+    if not (up.get("upstream_sha256") == UPSTREAM_ED25519_SHA256):
+        raise AssertionError("Tampered upstream_sha256 in Ready.json")
+    if not (up.get("package_sha256") == pkg_ed_sha == UPSTREAM_ED25519_SHA256):
+        raise AssertionError("Tampered package_sha256 for ed25519_pure.py")
+    if not (up.get("byte_identical") is True):
+        raise AssertionError("ed25519_pure.py byte_identical must be True")
 
     local_ed = v2_dir / UPSTREAM_ED25519_RELPATH
-    assert local_ed.is_file() and hashlib.sha256(local_ed.read_bytes()).hexdigest() == UPSTREAM_ED25519_SHA256
+    if not (local_ed.is_file() and hashlib.sha256(local_ed.read_bytes()).hexdigest() == UPSTREAM_ED25519_SHA256):
+        raise AssertionError("Local ed25519_pure.py missing or SHA-256 mismatch")
+    lic_info = verify_canonical_license_and_notice(v2_dir)
 
     return {
         "status": "SEAL_VERIFIED",
         "verified_files": len(actual_entries),
         "manifest_tree_sha256": recomputed_tree_sha,
         "ready_json_sha256": hashlib.sha256(ready_path.read_bytes()).hexdigest(),
+        "license_sha256": lic_info["license_sha256"],
     }
 
 
@@ -2191,42 +2431,50 @@ def verify_existing_seal(v2_dir: Path) -> dict[str, Any]:
 
 def check_g2_32_repo_quarantine(_v2_dir: Path, _scratch: Path, _fx: dict[str, Any]) -> dict[str, Any]:
     res = repo_quarantine.run_quarantine_selftest()
-    assert (
+    if not (
         res.get("ok") is True
         and res.get("mode") == "SELF_TEST_ONLY"
         and res.get("scanned_user_repository") is False
         and res.get("mutants_killed") == "6/6"
-    ), f"Quarantine selftest failed: {res}"
+    ):
+        raise AssertionError(f"Quarantine selftest failed: {res}")
     own_scan = repo_quarantine.scan_untrusted_repo(_v2_dir)
-    assert own_scan.get("safe_to_compile") is True, f"Self-scan failed quarantine: {own_scan}"
+    if not (own_scan.get("safe_to_compile") is True):
+        raise AssertionError(f"Self-scan failed quarantine: {own_scan}")
 
     script = str(_v2_dir / "repo_quarantine.py")
     base_cmd = [sys.executable, "-I", "-B", "-X", "utf8", script]
 
     p_default = subprocess.run(base_cmd, capture_output=True, text=True, check=False)
-    assert p_default.returncode == 0, f"Default self-test CLI failed: {p_default.stderr}"
+    if not (p_default.returncode == 0):
+        raise AssertionError(f"Default self-test CLI failed: {p_default.stderr}")
     default_doc = json.loads(p_default.stdout)
-    assert default_doc.get("mode") == "SELF_TEST_ONLY" and default_doc.get("scanned_user_repository") is False
+    if not (default_doc.get("mode") == "SELF_TEST_ONLY" and default_doc.get("scanned_user_repository") is False):
+        raise AssertionError('Check failed at verify_gate2.py:2318: default_doc.get("mode") == "SELF_TEST_ONLY" and default_doc.get("scanned_user_repository") is False')
 
     # Bare positional repository argument MUST fail closed (exit 2) and never silently run self-test
     p_pos = subprocess.run([*base_cmd, str(_scratch)], capture_output=True, text=True, check=False)
-    assert p_pos.returncode == 2, f"Bare positional argument did not fail closed with exit 2: rc={p_pos.returncode}"
+    if not (p_pos.returncode == 2):
+        raise AssertionError(f"Bare positional argument did not fail closed with exit 2: rc={p_pos.returncode}")
 
     clean_dir = _scratch / "p32_clean_repo"
     (clean_dir / "src").mkdir(parents=True, exist_ok=True)
     (clean_dir / "src" / "Safe.sol").write_text("pragma solidity ^0.8.28;\ncontract Safe {}\n", encoding="utf-8")
     p_clean = subprocess.run([*base_cmd, "--scan", str(clean_dir)], capture_output=True, text=True, check=False)
-    assert p_clean.returncode == 0 and json.loads(p_clean.stdout).get("safe_to_compile") is True
+    if not (p_clean.returncode == 0 and json.loads(p_clean.stdout).get("safe_to_compile") is True):
+        raise AssertionError('Check failed at verify_gate2.py:2328: p_clean.returncode == 0 and json.loads(p_clean.stdout).get("safe_to_compile") is True')
 
     bad_dir = _scratch / "p32_bad_repo"
     bad_dir.mkdir(parents=True, exist_ok=True)
     (bad_dir / "foundry.toml").write_text("[profile.default]\nffi = true\n", encoding="utf-8")
     p_bad = subprocess.run([*base_cmd, "--scan", str(bad_dir)], capture_output=True, text=True, check=False)
-    assert p_bad.returncode == 1 and json.loads(p_bad.stdout).get("safe_to_compile") is False
+    if not (p_bad.returncode == 1 and json.loads(p_bad.stdout).get("safe_to_compile") is False):
+        raise AssertionError('Check failed at verify_gate2.py:2334: p_bad.returncode == 1 and json.loads(p_bad.stdout).get("safe_to_compile") is False')
 
     # Non-directory scan target MUST fail closed with exit 2 (not return 0 files scanned)
     p_file = subprocess.run([*base_cmd, "--scan", str(clean_dir / "src" / "Safe.sol")], capture_output=True, text=True, check=False)
-    assert p_file.returncode == 2, f"File target did not fail closed with exit 2: rc={p_file.returncode}"
+    if not (p_file.returncode == 2):
+        raise AssertionError(f"File target did not fail closed with exit 2: rc={p_file.returncode}")
 
     return {
         "quarantine_selftest": res,
@@ -2392,7 +2640,7 @@ def main(argv: list[str] | None = None) -> int:
         results_doc: dict[str, Any] = {
             "schema": "solace.gate2.test_results.v2",
             "edition": EDITION_ID,
-            "verified_date_utc": "2026-12-10",
+            "verified_date_utc": "2026-12-13",
             "platform": plat_name,
             "python_version": py_ver,
             "summary": {
@@ -2452,7 +2700,8 @@ def main(argv: list[str] | None = None) -> int:
         # Default read-only mode: also verify post-run seal & guardrails (confirming 0 byte mutations!)
         guardrails = audit_package_tree(v2_dir)
         post_seal = verify_existing_seal(v2_dir)
-        assert pre_seal == post_seal, "Package seal changed during read-only verification!"
+        if not (pre_seal == post_seal):
+            raise AssertionError("Package seal changed during read-only verification!")
         print(
             json.dumps(
                 {

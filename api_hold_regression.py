@@ -4,15 +4,15 @@ Implements the Build-Brief.md (L21, L33, L48) Capital Memory & API-Hold continui
 hardened in `v2` per `FINDING-04`:
   - Seeds a staged project record of an unresolved paid API timeout
     (`operation_id="op-paid-gen-20261118-0001"`, `reserved_usd="0.100000"`, `settled="unknown"`).
-  - Proves a fresh worker session (`worker-continuity-03`) holding a scoped `paid_api`
+  - Shows that a fresh worker session (`worker-continuity-03`) holding a scoped `paid_api`
     Owner Grant recovers the exact `HOLD` (`HOLD_UNRESOLVED_PAID_API`) and reservation
     uncertainty without chat history.
-  - Proves unregistered/retired workers and grants lacking `paid_api` are deterministically
+  - Shows that unregistered/retired workers and grants lacking `paid_api` are deterministically
     refused (`NO_WORKER_CLAIM`, `RETIRED_WORKER_REFUSED`, `OPERATION_NOT_GRANTED`).
-  - Proves duplicate replay AND new paid dispatches are deterministically refused
+  - Shows that duplicate replay AND new paid dispatches are deterministically refused
     before reconciliation (`0` new calls, `0` duplicate reservations).
-  - Proves forged/malformed receipts are refused (`INVALID_API_RECEIPT_SIGNATURE` / `INVALID_API_RECEIPT_SCHEMA`).
-  - Proves Owner-signed T2 receipt reconciliation settles the unknown charge, pins updated
+  - Shows that forged/malformed receipts are refused (`INVALID_API_RECEIPT_SIGNATURE` / `INVALID_API_RECEIPT_SCHEMA`).
+  - Shows that Owner-signed T2 receipt reconciliation settles the unknown charge, pins updated
     `api_ledger_sha256` & `min_api_ledger_sequence` in `head_state.json`, and restores
     bounded dispatch eligibility.
 

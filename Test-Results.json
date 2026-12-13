@@ -1,7 +1,7 @@
 {
   "schema": "solace.gate2.test_results.v2",
-  "edition": "Solace-Guard-0.2.5",
-  "verified_date_utc": "2026-12-10",
+  "edition": "Solace-Guard-0.2.6",
+  "verified_date_utc": "2026-12-13",
   "platform": "Windows-11-10.0.26300-SP0",
   "python_version": "3.15.2",
   "summary": {
@@ -318,7 +318,8 @@
           "worker_session.py"
         ],
         "forbidden_network_imports": 0,
-        "hardcoded_host_paths": 0
+        "hardcoded_host_paths": 0,
+        "bare_assert_statements": 0
       }
     },
     {
@@ -448,7 +449,17 @@
         "corrupt_tree_sha": true,
         "corrupt_file_count": true,
         "corrupt_upstream_pin": true,
-        "tampered_design_note": true
+        "tampered_design_note": true,
+        "cli_tampered_file_verify_seal_normal": true,
+        "cli_tampered_file_verify_seal_opt_O": true,
+        "cli_tampered_file_default_entry_normal": true,
+        "cli_tampered_file_default_entry_opt_O": true,
+        "cli_unlisted_file_normal": true,
+        "cli_unlisted_file_opt_O": true,
+        "cli_corrupt_tree_sha_normal": true,
+        "cli_corrupt_tree_sha_opt_O": true,
+        "cli_noncanonical_license_normal": true,
+        "cli_noncanonical_license_opt_O": true
       }
     },
     {
@@ -466,7 +477,7 @@
           "mutants_killed": "6/6"
         },
         "self_repo_safe": true,
-        "self_files_scanned": 44,
+        "self_files_scanned": 73,
         "cli_no_arg_selftest_rc": 0,
         "cli_bare_positional_refused_rc": 2,
         "cli_scan_clean_rc": 0,
